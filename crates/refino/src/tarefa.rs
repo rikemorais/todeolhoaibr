@@ -251,6 +251,12 @@ impl Tarefa for TarefaDeBronze {
             });
         }
 
+        // 4b. Se o decodificador não produziu nenhuma parte, não grava manifesto
+        // nem ponteiro para evitar marcar a versão como processada (ADR 0021).
+        if partes.is_empty() {
+            return Ok(ResumoDaTarefa::default());
+        }
+
         // 5. Manifesto do bronze (procedência aponta para o recurso do raw).
         let manifesto = ManifestoRaw {
             fonte: self.fonte.clone(),
