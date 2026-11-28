@@ -316,11 +316,6 @@ async fn preparar_snapshot_interno(
         }
         if let Some(escritor) = escritor {
             escritor.fechar()?;
-        } else {
-            return Err(ErroExecutorSql::Snapshot(format!(
-                "a parte {} não contém batches para inferir o schema",
-                parte.chave
-            )));
         }
     }
     Ok(EntradaSqlPreparada {

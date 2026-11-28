@@ -4,7 +4,7 @@ WITH tipadas AS (
         arrow_try_cast(id, 'UInt16') AS id,
         TRY_CAST("dataInicio" AS DATE) AS data_inicio,
         TRY_CAST("dataFim" AS DATE) AS data_fim,
-        arrow_try_cast("dataEleicao", 'UInt16') AS ano_eleicao,
+        TRY_CAST(EXTRACT(YEAR FROM TRY_CAST("dataInicio" AS DATE)) - 1 AS INTEGER) AS ano_eleicao,
         uri,
         _tdoa_origem_manifesto,
         _tdoa_origem_parte,
