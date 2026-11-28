@@ -1,9 +1,8 @@
 //! Decodificador Bronze para ZIP/XLSX do SINISA (ex-SNIS).
 //!
 //! Cada ZIP do SINISA contém subpastas (Base Municipal, Consolidado UF,
-//! Locais+Regionais). O decodificador filtra apenas os XLSX em subpastas
-//! "Base Municipal", localiza a linha de cabeçalho com códigos máquina
-//! (cod_IBGE, CAD0002, IAG0001, …) e emite todos os dados como strings.
+//! Locais+Regionais). O decodificador processa qualquer XLSX que tenha
+//! `cod_IBGE` no cabeçalho, e descomprime ZIPs aninhados (pluviais/resíduos).
 
 use std::io::{Cursor, Read};
 
@@ -21,45 +20,55 @@ impl Decodificador for DecodificadorSnis {
         bytes: &[u8],
         _tipo_de_conteudo: &str,
     ) -> Result<Vec<ParteBronze>, ErroDeRefino> {
-        let cursor = Cursor::new(bytes);
-        let mut zip = zip::ZipArchive::new(cursor)
-            .map_err(|erro| ErroDeRefino::Decodificacao(format!("ZIP inválido: {erro}")))?;
-
-        let nomes: Vec<String> = (0..zip.len())
-            .filter_map(|i| {
-                zip.by_index(i)
-                    .ok()
-                    .and_then(|e| e.name().ok().map(|n| n.to_string()))
-            })
-            .collect();
-
         let mut partes = Vec::new();
-
-        for nome in &nomes {
-            if !eh_base_municipal(nome) {
-                continue;
-            }
-
-            let mut bytes_xlsx = Vec::new();
-            zip.by_name(nome)
-                .map_err(|erro| {
-                    ErroDeRefino::Decodificacao(format!("não foi possível ler {nome}: {erro}"))
-                })?
-                .read_to_end(&mut bytes_xlsx)?;
-
-            let parte = decodificar_xlsx(&bytes_xlsx, nome)?;
-            if let Some(p) = parte {
-                partes.push(p);
-            }
-        }
-
+        extrair_xlsx_recursivo(bytes, &mut partes)?;
         Ok(partes)
     }
 }
 
-fn eh_base_municipal(nome: &str) -> bool {
+fn extrair_xlsx_recursivo(
+    bytes: &[u8],
+    partes: &mut Vec<ParteBronze>,
+) -> Result<(), ErroDeRefino> {
+    let cursor = Cursor::new(bytes);
+    let mut zip = zip::ZipArchive::new(cursor)
+        .map_err(|erro| ErroDeRefino::Decodificacao(format!("ZIP inválido: {erro}")))?;
+
+    let nomes: Vec<String> = (0..zip.len())
+        .filter_map(|i| {
+            zip.by_index(i)
+                .ok()
+                .and_then(|e| e.name().ok().map(|n| n.to_string()))
+        })
+        .collect();
+
+    for nome in &nomes {
+        let lower = nome.to_lowercase();
+        let mut conteudo = Vec::new();
+        zip.by_name(nome)
+            .map_err(|erro| {
+                ErroDeRefino::Decodificacao(format!("não foi possível ler {nome}: {erro}"))
+            })?
+            .read_to_end(&mut conteudo)?;
+
+        if lower.ends_with(".zip") {
+            extrair_xlsx_recursivo(&conteudo, partes)?;
+        } else if lower.ends_with(".xlsx") {
+            if !eh_xlsx_municipal(nome) {
+                continue;
+            }
+            if let Some(p) = decodificar_xlsx(&conteudo, nome)? {
+                partes.push(p);
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn eh_xlsx_municipal(nome: &str) -> bool {
     let lower = nome.to_lowercase();
-    lower.contains("base municipal") && lower.ends_with(".xlsx")
+    !lower.contains("consolidado") && !lower.contains("locais")
 }
 
 fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBronze>, ErroDeRefino> {
@@ -79,15 +88,15 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
 
     let linhas: Vec<Vec<Data>> = planilha.rows().map(|r| r.to_vec()).collect();
 
-    let cabecalho_idx = linhas
-        .iter()
-        .position(|l| {
-            l.first()
-                .is_some_and(|c| c.to_string().contains("cod_IBGE"))
+    let cabecalho_idx = match linhas.iter().position(|l| {
+        l.iter().any(|c| {
+            let txt = c.to_string().to_lowercase();
+            txt.contains("cod_ibge") || txt.contains("digo ibge")
         })
-        .ok_or_else(|| {
-            ErroDeRefino::Decodificacao(format!("cabeçalho cod_IBGE ausente em {nome_arquivo}"))
-        })?;
+    }) {
+        Some(idx) => idx,
+        None => return Ok(None),
+    };
 
     let colunas: Vec<String> = linhas[cabecalho_idx]
         .iter()
@@ -270,7 +279,7 @@ mod testes {
     }
 
     #[test]
-    fn ignora_subpastas_que_nao_sao_base_municipal() {
+    fn ignora_consolidado_e_locais() {
         let xlsx_bytes = xlsx_sinisa(&[("1100015", "Teste", "1.0")]);
         let mut buf = Cursor::new(Vec::new());
         {
@@ -278,6 +287,10 @@ mod testes {
             let opcoes = SimpleFileOptions::default();
 
             zip.start_file("Consolidado UF/resumo.xlsx", opcoes)
+                .unwrap();
+            zip.write_all(&xlsx_bytes).unwrap();
+
+            zip.start_file("Locais e Regionais/dados.xlsx", opcoes)
                 .unwrap();
             zip.write_all(&xlsx_bytes).unwrap();
 
@@ -297,21 +310,34 @@ mod testes {
     }
 
     #[test]
-    fn zip_sem_base_municipal_retorna_vazio() {
-        let xlsx_bytes = xlsx_sinisa(&[("1100015", "Teste", "1.0")]);
-        let mut buf = Cursor::new(Vec::new());
-        {
+    fn descomprime_zips_aninhados() {
+        let xlsx_bytes = xlsx_sinisa(&[("1100015", "Cidade", "7.5")]);
+        let inner_zip = {
+            let mut buf = Cursor::new(Vec::new());
             let mut zip = ZipWriter::new(&mut buf);
-            zip.start_file("Consolidado/resumo.xlsx", SimpleFileOptions::default())
+            zip.start_file("Indicadores.xlsx", SimpleFileOptions::default())
                 .unwrap();
             zip.write_all(&xlsx_bytes).unwrap();
             zip.finish().unwrap();
-        }
+            buf.into_inner()
+        };
+        let outer_zip = {
+            let mut buf = Cursor::new(Vec::new());
+            let mut zip = ZipWriter::new(&mut buf);
+            zip.start_file("SINISA_PLUVIAIS_Indicadores.zip", SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(&inner_zip).unwrap();
+            zip.finish().unwrap();
+            buf.into_inner()
+        };
 
         let partes = DecodificadorSnis
-            .decodificar(&buf.into_inner(), "application/zip")
+            .decodificar(&outer_zip, "application/zip")
             .unwrap();
-        assert!(partes.is_empty());
+
+        assert_eq!(partes.len(), 1);
+        let (_, linhas) = ler_parte(&partes[0]);
+        assert_eq!(linhas.len(), 1);
     }
 
     #[test]
@@ -328,11 +354,10 @@ mod testes {
     }
 
     #[test]
-    fn eh_base_municipal_case_insensitive() {
-        assert!(super::eh_base_municipal("Água - Base Municipal/ind.xlsx"));
-        assert!(super::eh_base_municipal("base municipal/ind.xlsx"));
-        assert!(super::eh_base_municipal("ÁGUA - BASE MUNICIPAL/IND.XLSX"));
-        assert!(!super::eh_base_municipal("Consolidado/ind.xlsx"));
-        assert!(!super::eh_base_municipal("Base Municipal/glossario.pdf"));
+    fn eh_xlsx_municipal_filtra_consolidado_e_locais() {
+        assert!(super::eh_xlsx_municipal("Água - Base Municipal/ind.xlsx"));
+        assert!(super::eh_xlsx_municipal("Indicadores.xlsx"));
+        assert!(!super::eh_xlsx_municipal("Consolidado UF/ind.xlsx"));
+        assert!(!super::eh_xlsx_municipal("Locais e Regionais/ind.xlsx"));
     }
 }
