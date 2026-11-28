@@ -88,17 +88,28 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
 
     let linhas: Vec<Vec<Data>> = planilha.rows().map(|r| r.to_vec()).collect();
 
-    let cabecalho_idx = match linhas.iter().position(|l| {
-        l.iter().any(|c| {
-            let txt = c.to_string().to_lowercase();
-            txt.contains("cod_ibge") || txt.contains("digo ibge")
-        })
-    }) {
+    let eh_ibge = |c: &Data| {
+        let txt = c.to_string().to_lowercase();
+        txt.contains("cod_ibge") || txt.contains("digo ibge")
+    };
+    let cabecalho_idx = match linhas
+        .iter()
+        .position(|l| l.iter().any(|c| c.to_string().to_lowercase().contains("cod_ibge")))
+        .or_else(|| {
+            linhas
+                .iter()
+                .position(|l| l.iter().any(|c| c.to_string().to_lowercase().contains("digo ibge")))
+        }) {
         Some(idx) => idx,
         None => return Ok(None),
     };
 
-    let colunas: Vec<String> = linhas[cabecalho_idx]
+    let col_offset = linhas[cabecalho_idx]
+        .iter()
+        .position(|c| eh_ibge(c))
+        .unwrap_or(0);
+
+    let colunas: Vec<String> = linhas[cabecalho_idx][col_offset..]
         .iter()
         .map(|c| celula_para_texto(c).unwrap_or_default())
         .collect();
@@ -117,20 +128,18 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
     let mut tabela = Tabela::nova(colunas_com_planilha);
 
     for linha in &linhas[cabecalho_idx + 1..] {
-        if linha.is_empty() {
+        if linha.len() <= col_offset {
             continue;
         }
-        if linha
-            .first()
-            .is_some_and(|c| matches!(c, Data::Empty) || c.to_string().trim().is_empty())
-        {
+        let celula_ibge = &linha[col_offset];
+        if matches!(celula_ibge, Data::Empty) || celula_ibge.to_string().trim().is_empty() {
             continue;
         }
 
         let mut valores: Vec<Option<String>> = colunas
             .iter()
             .enumerate()
-            .map(|(i, _)| linha.get(i).and_then(celula_para_texto))
+            .map(|(i, _)| linha.get(col_offset + i).and_then(celula_para_texto))
             .collect();
         valores.push(Some(nome_parte.clone()));
         tabela = tabela.com_linha(valores);
