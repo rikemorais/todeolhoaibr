@@ -9,8 +9,6 @@ pub mod camara_legislaturas;
 pub mod camara_partidos;
 pub mod camara_tramitacoes;
 pub mod camara_votacoes;
-/// Contrato Silver para o cadastro de empresas da Receita Federal (CNPJ).
-pub mod conab_safras;
 pub mod cnpj_empresas;
 /// Contrato Silver para o cadastro de estabelecimentos da Receita Federal (CNPJ).
 pub mod cnpj_estabelecimentos;
@@ -18,10 +16,12 @@ pub mod cnpj_estabelecimentos;
 pub mod cnpj_eventos;
 /// Contrato Silver para opção pelo Simples/MEI da Receita Federal (CNPJ).
 pub mod cnpj_simples;
-pub mod cvm_dfp;
-pub mod cvm_itr;
 /// Contrato Silver para o quadro societário da Receita Federal (CNPJ).
 pub mod cnpj_socios;
+/// Contrato Silver para o cadastro de empresas da Receita Federal (CNPJ).
+pub mod conab_safras;
+pub mod cvm_dfp;
+pub mod cvm_itr;
 /// Contratos SQL Silver para os dois conjuntos de emendas parlamentares.
 pub mod emendas;
 pub mod ibge_agregados;
@@ -41,14 +41,6 @@ mod publicacao;
 pub mod remuneracao_estadual_go;
 pub mod remuneracao_estadual_mg;
 pub mod remuneracao_municipal_tce_ce;
-pub mod siconfi_dca;
-pub mod siconfi_entes;
-pub mod siconfi_rgf;
-pub mod siconfi_rreo;
-pub mod snis_agua;
-pub mod snis_esgoto;
-pub mod snis_pluviais;
-pub mod snis_residuos;
 pub mod senado_despesas;
 pub mod senado_parlamentares;
 /// Contrato Silver para o catálogo anual de processos legislativos do Senado.
@@ -57,6 +49,14 @@ pub mod senado_processos;
 pub mod senado_processos_detalhes;
 pub mod senado_votacoes;
 pub mod senado_votos;
+pub mod siconfi_dca;
+pub mod siconfi_entes;
+pub mod siconfi_rgf;
+pub mod siconfi_rreo;
+pub mod snis_agua;
+pub mod snis_esgoto;
+pub mod snis_pluviais;
+pub mod snis_residuos;
 pub mod tarefa_ana;
 pub mod tarefa_b3;
 pub mod tarefa_bcb;

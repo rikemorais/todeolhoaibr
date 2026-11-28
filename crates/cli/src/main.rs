@@ -529,7 +529,10 @@ async fn executar(
     registrador.concluir().await;
 
     if cancelamento.is_cancelled() {
-        println!("\nexecução interrompida pelo painel: {}", contexto.id_execucao);
+        println!(
+            "\nexecução interrompida pelo painel: {}",
+            contexto.id_execucao
+        );
     } else {
         println!("\nexecução: {}", contexto.id_execucao);
     }
@@ -1166,9 +1169,10 @@ async fn passada_tse_prestacao_contas_silver(
     let dags = vec![dag];
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -1330,9 +1334,10 @@ async fn passada_tse_votacao_secao(
     let dags = vec![dag];
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -1608,7 +1613,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                     eprintln!("Atenção: falha na reconciliação Silver CVM ITR: {erro:#}");
                 }
                 if let Err(erro) = refinar_incra_assentamentos_silver(None).await {
-                    eprintln!("Atenção: falha na reconciliação Silver INCRA assentamentos: {erro:#}");
+                    eprintln!(
+                        "Atenção: falha na reconciliação Silver INCRA assentamentos: {erro:#}"
+                    );
                 }
                 if let Err(erro) = refinar_siconfi_dca_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver SICONFI DCA: {erro:#}");
@@ -1803,9 +1810,10 @@ async fn passada_tse_silver(
     let dags = vec![dag];
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2017,9 +2025,10 @@ async fn passada_camara_silver(
     let dags = vec![dag];
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2258,9 +2267,10 @@ async fn passada_senado_silver(
     let dags = vec![dag];
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2368,9 +2378,10 @@ async fn passada_bcb_silver(
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
     let dags = vec![dag];
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2497,9 +2508,10 @@ async fn passada_ibge_silver(
     };
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2625,9 +2637,10 @@ async fn passada_ibge_renda_per_capita_silver(
     };
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2743,14 +2756,15 @@ async fn passada_ibge_localidade_silver(
     let dag = DagDeIngestao::construir(nome_fonte, tarefas)?;
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(
-            &contexto.id_execucao,
-            Camada::Silver,
-            iniciada_em,
-            std::slice::from_ref(&dag),
-        )?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(
+                &contexto.id_execucao,
+                Camada::Silver,
+                iniciada_em,
+                std::slice::from_ref(&dag),
+            )?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2848,14 +2862,15 @@ async fn passada_ipeadata_silver(
     let dag = DagDeIngestao::construir("ipeadata", tarefas)?;
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(
-            &contexto.id_execucao,
-            Camada::Silver,
-            iniciada_em,
-            std::slice::from_ref(&dag),
-        )?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(
+                &contexto.id_execucao,
+                Camada::Silver,
+                iniciada_em,
+                std::slice::from_ref(&dag),
+            )?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -2972,9 +2987,10 @@ async fn passada(
 
     let historico = Arc::new(historico()?);
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Bronze, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Bronze, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -3145,9 +3161,10 @@ async fn passada_generica_silver(
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
     let dag = DagDeIngestao::construir(nome_catalogo, tarefas)?;
     let dags = vec![dag];
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -3611,9 +3628,10 @@ async fn passada_cnpj_silver(
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
     let dag = DagDeIngestao::construir(nome_catalogo, tarefas)?;
     let dags = vec![dag];
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );
@@ -3746,9 +3764,10 @@ async fn passada_cnpj_eventos(
     historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
     let dag = DagDeIngestao::construir("cnpj-eventos", tarefas)?;
     let dags = vec![dag];
-    let registrador = Arc::new(RegistradorDeExecucao::novo(
-        RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
-        historico.clone(),
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
         )
         .com_sinalizador(historico),
     );

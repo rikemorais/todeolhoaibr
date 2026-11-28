@@ -557,7 +557,10 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             fonte_raw: "seguranca",
             prefixo_recurso: "atlas-violencia/",
             cria_decodificador: || {
-                Arc::new(DecodificadorJson::com_caminho("atlas-violencia", &["value"]))
+                Arc::new(DecodificadorJson::com_caminho(
+                    "atlas-violencia",
+                    &["value"],
+                ))
             },
         },
         // FBSP: XLSX do Anuário Brasileiro de Segurança Pública.
