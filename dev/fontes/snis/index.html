@@ -2010,14 +2010,15 @@
 <h2 id="idempotencia">Idempotência<a class="headerlink" href="#idempotencia" title="Permanent link">&para;</a></h2>
 <p>Cada recurso <code>agua/ano=2024</code> cobre um par (módulo, ano) único. <code>TarefaDeArquivo</code> usa conditional GET (ETag) para não rebaixar o que não mudou na origem. Re-execuções sobrescrevem via ponteiro <code>_ultima_versao.json</code>.</p>
 <h2 id="refino-bronze">Refino (Bronze)<a class="headerlink" href="#refino-bronze" title="Permanent link">&para;</a></h2>
-<p><code>DecodificadorSnis</code> abre o ZIP, filtra XLSX em subpastas "Base Municipal", e para cada planilha:</p>
+<p><code>DecodificadorSnis</code> abre o ZIP (incluindo ZIPs aninhados), filtra XLSX que não sejam Consolidado nem Locais, e para cada planilha:</p>
 <ol>
-<li>Localiza a linha-cabeçalho (primeira com <code>cod_IBGE</code> na coluna A)</li>
+<li>Localiza a linha-cabeçalho buscando <code>cod_ibge</code> (prioridade) ou <code>Código IBGE</code> em qualquer coluna</li>
+<li>Detecta o offset da coluna IBGE e recorta colunas/dados a partir dele</li>
 <li>Usa os códigos máquina dessa linha como nomes de coluna</li>
-<li>Converte todas as linhas de dados para strings</li>
+<li>Converte todas as linhas de dados para strings (pula linhas onde a coluna IBGE está vazia)</li>
 <li>Adiciona coluna <code>_planilha</code> com o nome do arquivo de origem</li>
 </ol>
-<p>Resultado: um Parquet por planilha "Base Municipal" encontrada no ZIP.</p>
+<p>Resultado: um Parquet por planilha municipal encontrada no ZIP.</p>
 <h2 id="etiquetas-disponiveis-para-filtro">Etiquetas disponíveis para filtro<a class="headerlink" href="#etiquetas-disponiveis-para-filtro" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

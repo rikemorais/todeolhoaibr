@@ -557,119 +557,122 @@
 <a href=#557 id=557 data-nosnippet>557</a>            fonte_raw: <span class="string">"seguranca"</span>,
 <a href=#558 id=558 data-nosnippet>558</a>            prefixo_recurso: <span class="string">"atlas-violencia/"</span>,
 <a href=#559 id=559 data-nosnippet>559</a>            cria_decodificador: || {
-<a href=#560 id=560 data-nosnippet>560</a>                Arc::new(DecodificadorJson::com_caminho(<span class="string">"atlas-violencia"</span>, <span class="kw-2">&amp;</span>[<span class="string">"value"</span>]))
-<a href=#561 id=561 data-nosnippet>561</a>            },
-<a href=#562 id=562 data-nosnippet>562</a>        },
-<a href=#563 id=563 data-nosnippet>563</a>        <span class="comment">// FBSP: XLSX do Anuário Brasileiro de Segurança Pública.
-<a href=#564 id=564 data-nosnippet>564</a>        </span>FonteDeRefino {
-<a href=#565 id=565 data-nosnippet>565</a>            nome: <span class="string">"seguranca-fbsp"</span>,
-<a href=#566 id=566 data-nosnippet>566</a>            fonte_raw: <span class="string">"seguranca"</span>,
-<a href=#567 id=567 data-nosnippet>567</a>            prefixo_recurso: <span class="string">"anuario-fbsp/"</span>,
-<a href=#568 id=568 data-nosnippet>568</a>            cria_decodificador: || Arc::new(DecodificadorXlsx::novo(<span class="string">"anuario-fbsp"</span>)),
-<a href=#569 id=569 data-nosnippet>569</a>        },
-<a href=#570 id=570 data-nosnippet>570</a>        <span class="comment">// Turismo - chegadas internacionais: CSVs anuais do CKAN.
-<a href=#571 id=571 data-nosnippet>571</a>        </span>FonteDeRefino {
-<a href=#572 id=572 data-nosnippet>572</a>            nome: <span class="string">"turismo-chegadas"</span>,
-<a href=#573 id=573 data-nosnippet>573</a>            fonte_raw: <span class="string">"turismo-chegadas"</span>,
-<a href=#574 id=574 data-nosnippet>574</a>            prefixo_recurso: <span class="string">"ano="</span>,
-<a href=#575 id=575 data-nosnippet>575</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"chegadas"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
-<a href=#576 id=576 data-nosnippet>576</a>        },
-<a href=#577 id=577 data-nosnippet>577</a>        <span class="comment">// Turismo - empregos RAIS: ZIP com CSV por ano.
-<a href=#578 id=578 data-nosnippet>578</a>        </span>FonteDeRefino {
-<a href=#579 id=579 data-nosnippet>579</a>            nome: <span class="string">"turismo-empregos"</span>,
-<a href=#580 id=580 data-nosnippet>580</a>            fonte_raw: <span class="string">"turismo-empregos"</span>,
-<a href=#581 id=581 data-nosnippet>581</a>            prefixo_recurso: <span class="string">"ano="</span>,
-<a href=#582 id=582 data-nosnippet>582</a>            cria_decodificador: || Arc::new(DecodificadorZipCsv::novo(<span class="string">b','</span>)),
-<a href=#583 id=583 data-nosnippet>583</a>        },
-<a href=#584 id=584 data-nosnippet>584</a>        <span class="comment">// Turismo - meios de hospedagem: XLSX/XLS trimestrais.
-<a href=#585 id=585 data-nosnippet>585</a>        </span>FonteDeRefino {
-<a href=#586 id=586 data-nosnippet>586</a>            nome: <span class="string">"turismo-hospedagem"</span>,
-<a href=#587 id=587 data-nosnippet>587</a>            fonte_raw: <span class="string">"turismo-hospedagem"</span>,
-<a href=#588 id=588 data-nosnippet>588</a>            prefixo_recurso: <span class="string">"ano="</span>,
-<a href=#589 id=589 data-nosnippet>589</a>            cria_decodificador: || Arc::new(DecodificadorXlsx::novo(<span class="string">"hospedagem"</span>)),
-<a href=#590 id=590 data-nosnippet>590</a>        },
-<a href=#591 id=591 data-nosnippet>591</a>        <span class="comment">// Turismo - mapa do turismo: CSVs de classificação de municípios.
-<a href=#592 id=592 data-nosnippet>592</a>        </span>FonteDeRefino {
-<a href=#593 id=593 data-nosnippet>593</a>            nome: <span class="string">"turismo-mapa"</span>,
-<a href=#594 id=594 data-nosnippet>594</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
-<a href=#595 id=595 data-nosnippet>595</a>            prefixo_recurso: <span class="string">"mapa/"</span>,
-<a href=#596 id=596 data-nosnippet>596</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"mapa"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
-<a href=#597 id=597 data-nosnippet>597</a>        },
-<a href=#598 id=598 data-nosnippet>598</a>        <span class="comment">// Turismo - categorização de municípios turísticos.
-<a href=#599 id=599 data-nosnippet>599</a>        </span>FonteDeRefino {
-<a href=#600 id=600 data-nosnippet>600</a>            nome: <span class="string">"turismo-mapa-categorizacao"</span>,
-<a href=#601 id=601 data-nosnippet>601</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
-<a href=#602 id=602 data-nosnippet>602</a>            prefixo_recurso: <span class="string">"categorizacao/"</span>,
-<a href=#603 id=603 data-nosnippet>603</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"categorizacao"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
-<a href=#604 id=604 data-nosnippet>604</a>        },
-<a href=#605 id=605 data-nosnippet>605</a>        <span class="comment">// Turismo - índice de competitividade turística.
-<a href=#606 id=606 data-nosnippet>606</a>        </span>FonteDeRefino {
-<a href=#607 id=607 data-nosnippet>607</a>            nome: <span class="string">"turismo-mapa-competitividade"</span>,
-<a href=#608 id=608 data-nosnippet>608</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
-<a href=#609 id=609 data-nosnippet>609</a>            prefixo_recurso: <span class="string">"competitividade/"</span>,
-<a href=#610 id=610 data-nosnippet>610</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"competitividade"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
-<a href=#611 id=611 data-nosnippet>611</a>        },
-<a href=#612 id=612 data-nosnippet>612</a>    ]
-<a href=#613 id=613 data-nosnippet>613</a>}
-<a href=#614 id=614 data-nosnippet>614</a>
-<a href=#615 id=615 data-nosnippet>615</a><span class="attr">#[cfg(test)]
-<a href=#616 id=616 data-nosnippet>616</a></span><span class="kw">mod </span>testes {
-<a href=#617 id=617 data-nosnippet>617</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#618 id=618 data-nosnippet>618</a>
-<a href=#619 id=619 data-nosnippet>619</a>    <span class="attr">#[test]
-<a href=#620 id=620 data-nosnippet>620</a>    </span><span class="kw">fn </span>o_catalogo_tem_a_camara_despesas_apontando_para_o_raw_camara() {
-<a href=#621 id=621 data-nosnippet>621</a>        <span class="kw">let </span>fonte = catalogo_refino()
-<a href=#622 id=622 data-nosnippet>622</a>            .into_iter()
-<a href=#623 id=623 data-nosnippet>623</a>            .find(|f| f.nome == <span class="string">"camara-despesas"</span>)
-<a href=#624 id=624 data-nosnippet>624</a>            .expect(<span class="string">"camara-despesas no catálogo"</span>);
-<a href=#625 id=625 data-nosnippet>625</a>        <span class="macro">assert_eq!</span>(fonte.fonte_raw, <span class="string">"camara"</span>);
-<a href=#626 id=626 data-nosnippet>626</a>        <span class="macro">assert_eq!</span>(fonte.prefixo_recurso, <span class="string">"despesas/"</span>);
-<a href=#627 id=627 data-nosnippet>627</a>        <span class="kw">let _ </span>= fonte.decodificador();
-<a href=#628 id=628 data-nosnippet>628</a>    }
-<a href=#629 id=629 data-nosnippet>629</a>
-<a href=#630 id=630 data-nosnippet>630</a>    <span class="attr">#[test]
-<a href=#631 id=631 data-nosnippet>631</a>    </span><span class="kw">fn </span>nomes_do_catalogo_sao_unicos() {
-<a href=#632 id=632 data-nosnippet>632</a>        <span class="kw">let </span>catalogo = catalogo_refino();
-<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw">let </span><span class="kw-2">mut </span>nomes: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = catalogo.iter().map(|f| f.nome).collect();
-<a href=#634 id=634 data-nosnippet>634</a>        nomes.sort();
-<a href=#635 id=635 data-nosnippet>635</a>        <span class="kw">let </span>antes = nomes.len();
-<a href=#636 id=636 data-nosnippet>636</a>        nomes.dedup();
-<a href=#637 id=637 data-nosnippet>637</a>        <span class="macro">assert_eq!</span>(antes, nomes.len(), <span class="string">"nomes duplicados no catálogo de refino"</span>);
-<a href=#638 id=638 data-nosnippet>638</a>    }
-<a href=#639 id=639 data-nosnippet>639</a>
-<a href=#640 id=640 data-nosnippet>640</a>    <span class="attr">#[test]
-<a href=#641 id=641 data-nosnippet>641</a>    </span><span class="kw">fn </span>novas_fontes_apontam_para_o_raw_correto() {
-<a href=#642 id=642 data-nosnippet>642</a>        <span class="kw">let </span>catalogo = catalogo_refino();
-<a href=#643 id=643 data-nosnippet>643</a>        <span class="kw">let </span>casos = [
-<a href=#644 id=644 data-nosnippet>644</a>            (<span class="string">"undp"</span>, <span class="string">"undp"</span>, <span class="string">"indices-compostos"</span>),
-<a href=#645 id=645 data-nosnippet>645</a>            (<span class="string">"remuneracao-estadual-mg"</span>, <span class="string">"remuneracao-estadual"</span>, <span class="string">"uf=MG/"</span>),
-<a href=#646 id=646 data-nosnippet>646</a>            (<span class="string">"remuneracao-estadual-go"</span>, <span class="string">"remuneracao-estadual"</span>, <span class="string">"uf=GO/"</span>),
-<a href=#647 id=647 data-nosnippet>647</a>            (<span class="string">"world-bank"</span>, <span class="string">"world-bank"</span>, <span class="string">"indicadores/"</span>),
-<a href=#648 id=648 data-nosnippet>648</a>            (
-<a href=#649 id=649 data-nosnippet>649</a>                <span class="string">"remuneracao-municipal-tce-ce"</span>,
-<a href=#650 id=650 data-nosnippet>650</a>                <span class="string">"remuneracao-municipal-tce-ce"</span>,
-<a href=#651 id=651 data-nosnippet>651</a>                <span class="string">"folhas-pagamentos/"</span>,
-<a href=#652 id=652 data-nosnippet>652</a>            ),
-<a href=#653 id=653 data-nosnippet>653</a>            (<span class="string">"transparencia-beneficios"</span>, <span class="string">"transparencia"</span>, <span class="string">"beneficios/"</span>),
-<a href=#654 id=654 data-nosnippet>654</a>            (
-<a href=#655 id=655 data-nosnippet>655</a>                <span class="string">"transparencia-servidores-ativos"</span>,
-<a href=#656 id=656 data-nosnippet>656</a>                <span class="string">"transparencia"</span>,
-<a href=#657 id=657 data-nosnippet>657</a>                <span class="string">"servidores-ativos/"</span>,
-<a href=#658 id=658 data-nosnippet>658</a>            ),
-<a href=#659 id=659 data-nosnippet>659</a>            (<span class="string">"ana"</span>, <span class="string">"ana"</span>, <span class="string">"estacoes-"</span>),
-<a href=#660 id=660 data-nosnippet>660</a>            (<span class="string">"b3"</span>, <span class="string">"b3"</span>, <span class="string">"cotahist/"</span>),
-<a href=#661 id=661 data-nosnippet>661</a>            (<span class="string">"emendas-cgu"</span>, <span class="string">"emendas"</span>, <span class="string">"cgu/"</span>),
-<a href=#662 id=662 data-nosnippet>662</a>            (<span class="string">"emendas-tesouro"</span>, <span class="string">"emendas"</span>, <span class="string">"repasses/"</span>),
-<a href=#663 id=663 data-nosnippet>663</a>        ];
-<a href=#664 id=664 data-nosnippet>664</a>        <span class="kw">for </span>(nome, raw, prefixo) <span class="kw">in </span>casos {
-<a href=#665 id=665 data-nosnippet>665</a>            <span class="kw">let </span>fonte = catalogo
-<a href=#666 id=666 data-nosnippet>666</a>                .iter()
-<a href=#667 id=667 data-nosnippet>667</a>                .find(|f| f.nome == nome)
-<a href=#668 id=668 data-nosnippet>668</a>                .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"{nome} ausente no catálogo"</span>));
-<a href=#669 id=669 data-nosnippet>669</a>            <span class="macro">assert_eq!</span>(fonte.fonte_raw, raw, <span class="string">"raw errado para {nome}"</span>);
-<a href=#670 id=670 data-nosnippet>670</a>            <span class="macro">assert_eq!</span>(fonte.prefixo_recurso, prefixo, <span class="string">"prefixo errado para {nome}"</span>);
-<a href=#671 id=671 data-nosnippet>671</a>            <span class="kw">let _ </span>= fonte.decodificador();
-<a href=#672 id=672 data-nosnippet>672</a>        }
-<a href=#673 id=673 data-nosnippet>673</a>    }
-<a href=#674 id=674 data-nosnippet>674</a>}
+<a href=#560 id=560 data-nosnippet>560</a>                Arc::new(DecodificadorJson::com_caminho(
+<a href=#561 id=561 data-nosnippet>561</a>                    <span class="string">"atlas-violencia"</span>,
+<a href=#562 id=562 data-nosnippet>562</a>                    <span class="kw-2">&amp;</span>[<span class="string">"value"</span>],
+<a href=#563 id=563 data-nosnippet>563</a>                ))
+<a href=#564 id=564 data-nosnippet>564</a>            },
+<a href=#565 id=565 data-nosnippet>565</a>        },
+<a href=#566 id=566 data-nosnippet>566</a>        <span class="comment">// FBSP: XLSX do Anuário Brasileiro de Segurança Pública.
+<a href=#567 id=567 data-nosnippet>567</a>        </span>FonteDeRefino {
+<a href=#568 id=568 data-nosnippet>568</a>            nome: <span class="string">"seguranca-fbsp"</span>,
+<a href=#569 id=569 data-nosnippet>569</a>            fonte_raw: <span class="string">"seguranca"</span>,
+<a href=#570 id=570 data-nosnippet>570</a>            prefixo_recurso: <span class="string">"anuario-fbsp/"</span>,
+<a href=#571 id=571 data-nosnippet>571</a>            cria_decodificador: || Arc::new(DecodificadorXlsx::novo(<span class="string">"anuario-fbsp"</span>)),
+<a href=#572 id=572 data-nosnippet>572</a>        },
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="comment">// Turismo - chegadas internacionais: CSVs anuais do CKAN.
+<a href=#574 id=574 data-nosnippet>574</a>        </span>FonteDeRefino {
+<a href=#575 id=575 data-nosnippet>575</a>            nome: <span class="string">"turismo-chegadas"</span>,
+<a href=#576 id=576 data-nosnippet>576</a>            fonte_raw: <span class="string">"turismo-chegadas"</span>,
+<a href=#577 id=577 data-nosnippet>577</a>            prefixo_recurso: <span class="string">"ano="</span>,
+<a href=#578 id=578 data-nosnippet>578</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"chegadas"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
+<a href=#579 id=579 data-nosnippet>579</a>        },
+<a href=#580 id=580 data-nosnippet>580</a>        <span class="comment">// Turismo - empregos RAIS: ZIP com CSV por ano.
+<a href=#581 id=581 data-nosnippet>581</a>        </span>FonteDeRefino {
+<a href=#582 id=582 data-nosnippet>582</a>            nome: <span class="string">"turismo-empregos"</span>,
+<a href=#583 id=583 data-nosnippet>583</a>            fonte_raw: <span class="string">"turismo-empregos"</span>,
+<a href=#584 id=584 data-nosnippet>584</a>            prefixo_recurso: <span class="string">"ano="</span>,
+<a href=#585 id=585 data-nosnippet>585</a>            cria_decodificador: || Arc::new(DecodificadorZipCsv::novo(<span class="string">b','</span>)),
+<a href=#586 id=586 data-nosnippet>586</a>        },
+<a href=#587 id=587 data-nosnippet>587</a>        <span class="comment">// Turismo - meios de hospedagem: XLSX/XLS trimestrais.
+<a href=#588 id=588 data-nosnippet>588</a>        </span>FonteDeRefino {
+<a href=#589 id=589 data-nosnippet>589</a>            nome: <span class="string">"turismo-hospedagem"</span>,
+<a href=#590 id=590 data-nosnippet>590</a>            fonte_raw: <span class="string">"turismo-hospedagem"</span>,
+<a href=#591 id=591 data-nosnippet>591</a>            prefixo_recurso: <span class="string">"ano="</span>,
+<a href=#592 id=592 data-nosnippet>592</a>            cria_decodificador: || Arc::new(DecodificadorXlsx::novo(<span class="string">"hospedagem"</span>)),
+<a href=#593 id=593 data-nosnippet>593</a>        },
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="comment">// Turismo - mapa do turismo: CSVs de classificação de municípios.
+<a href=#595 id=595 data-nosnippet>595</a>        </span>FonteDeRefino {
+<a href=#596 id=596 data-nosnippet>596</a>            nome: <span class="string">"turismo-mapa"</span>,
+<a href=#597 id=597 data-nosnippet>597</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
+<a href=#598 id=598 data-nosnippet>598</a>            prefixo_recurso: <span class="string">"mapa/"</span>,
+<a href=#599 id=599 data-nosnippet>599</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"mapa"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
+<a href=#600 id=600 data-nosnippet>600</a>        },
+<a href=#601 id=601 data-nosnippet>601</a>        <span class="comment">// Turismo - categorização de municípios turísticos.
+<a href=#602 id=602 data-nosnippet>602</a>        </span>FonteDeRefino {
+<a href=#603 id=603 data-nosnippet>603</a>            nome: <span class="string">"turismo-mapa-categorizacao"</span>,
+<a href=#604 id=604 data-nosnippet>604</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
+<a href=#605 id=605 data-nosnippet>605</a>            prefixo_recurso: <span class="string">"categorizacao/"</span>,
+<a href=#606 id=606 data-nosnippet>606</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"categorizacao"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
+<a href=#607 id=607 data-nosnippet>607</a>        },
+<a href=#608 id=608 data-nosnippet>608</a>        <span class="comment">// Turismo - índice de competitividade turística.
+<a href=#609 id=609 data-nosnippet>609</a>        </span>FonteDeRefino {
+<a href=#610 id=610 data-nosnippet>610</a>            nome: <span class="string">"turismo-mapa-competitividade"</span>,
+<a href=#611 id=611 data-nosnippet>611</a>            fonte_raw: <span class="string">"turismo-mapa"</span>,
+<a href=#612 id=612 data-nosnippet>612</a>            prefixo_recurso: <span class="string">"competitividade/"</span>,
+<a href=#613 id=613 data-nosnippet>613</a>            cria_decodificador: || Arc::new(DecodificadorCsv::novo(<span class="string">"competitividade"</span>, <span class="string">b','</span>, <span class="number">0</span>)),
+<a href=#614 id=614 data-nosnippet>614</a>        },
+<a href=#615 id=615 data-nosnippet>615</a>    ]
+<a href=#616 id=616 data-nosnippet>616</a>}
+<a href=#617 id=617 data-nosnippet>617</a>
+<a href=#618 id=618 data-nosnippet>618</a><span class="attr">#[cfg(test)]
+<a href=#619 id=619 data-nosnippet>619</a></span><span class="kw">mod </span>testes {
+<a href=#620 id=620 data-nosnippet>620</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#621 id=621 data-nosnippet>621</a>
+<a href=#622 id=622 data-nosnippet>622</a>    <span class="attr">#[test]
+<a href=#623 id=623 data-nosnippet>623</a>    </span><span class="kw">fn </span>o_catalogo_tem_a_camara_despesas_apontando_para_o_raw_camara() {
+<a href=#624 id=624 data-nosnippet>624</a>        <span class="kw">let </span>fonte = catalogo_refino()
+<a href=#625 id=625 data-nosnippet>625</a>            .into_iter()
+<a href=#626 id=626 data-nosnippet>626</a>            .find(|f| f.nome == <span class="string">"camara-despesas"</span>)
+<a href=#627 id=627 data-nosnippet>627</a>            .expect(<span class="string">"camara-despesas no catálogo"</span>);
+<a href=#628 id=628 data-nosnippet>628</a>        <span class="macro">assert_eq!</span>(fonte.fonte_raw, <span class="string">"camara"</span>);
+<a href=#629 id=629 data-nosnippet>629</a>        <span class="macro">assert_eq!</span>(fonte.prefixo_recurso, <span class="string">"despesas/"</span>);
+<a href=#630 id=630 data-nosnippet>630</a>        <span class="kw">let _ </span>= fonte.decodificador();
+<a href=#631 id=631 data-nosnippet>631</a>    }
+<a href=#632 id=632 data-nosnippet>632</a>
+<a href=#633 id=633 data-nosnippet>633</a>    <span class="attr">#[test]
+<a href=#634 id=634 data-nosnippet>634</a>    </span><span class="kw">fn </span>nomes_do_catalogo_sao_unicos() {
+<a href=#635 id=635 data-nosnippet>635</a>        <span class="kw">let </span>catalogo = catalogo_refino();
+<a href=#636 id=636 data-nosnippet>636</a>        <span class="kw">let </span><span class="kw-2">mut </span>nomes: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = catalogo.iter().map(|f| f.nome).collect();
+<a href=#637 id=637 data-nosnippet>637</a>        nomes.sort();
+<a href=#638 id=638 data-nosnippet>638</a>        <span class="kw">let </span>antes = nomes.len();
+<a href=#639 id=639 data-nosnippet>639</a>        nomes.dedup();
+<a href=#640 id=640 data-nosnippet>640</a>        <span class="macro">assert_eq!</span>(antes, nomes.len(), <span class="string">"nomes duplicados no catálogo de refino"</span>);
+<a href=#641 id=641 data-nosnippet>641</a>    }
+<a href=#642 id=642 data-nosnippet>642</a>
+<a href=#643 id=643 data-nosnippet>643</a>    <span class="attr">#[test]
+<a href=#644 id=644 data-nosnippet>644</a>    </span><span class="kw">fn </span>novas_fontes_apontam_para_o_raw_correto() {
+<a href=#645 id=645 data-nosnippet>645</a>        <span class="kw">let </span>catalogo = catalogo_refino();
+<a href=#646 id=646 data-nosnippet>646</a>        <span class="kw">let </span>casos = [
+<a href=#647 id=647 data-nosnippet>647</a>            (<span class="string">"undp"</span>, <span class="string">"undp"</span>, <span class="string">"indices-compostos"</span>),
+<a href=#648 id=648 data-nosnippet>648</a>            (<span class="string">"remuneracao-estadual-mg"</span>, <span class="string">"remuneracao-estadual"</span>, <span class="string">"uf=MG/"</span>),
+<a href=#649 id=649 data-nosnippet>649</a>            (<span class="string">"remuneracao-estadual-go"</span>, <span class="string">"remuneracao-estadual"</span>, <span class="string">"uf=GO/"</span>),
+<a href=#650 id=650 data-nosnippet>650</a>            (<span class="string">"world-bank"</span>, <span class="string">"world-bank"</span>, <span class="string">"indicadores/"</span>),
+<a href=#651 id=651 data-nosnippet>651</a>            (
+<a href=#652 id=652 data-nosnippet>652</a>                <span class="string">"remuneracao-municipal-tce-ce"</span>,
+<a href=#653 id=653 data-nosnippet>653</a>                <span class="string">"remuneracao-municipal-tce-ce"</span>,
+<a href=#654 id=654 data-nosnippet>654</a>                <span class="string">"folhas-pagamentos/"</span>,
+<a href=#655 id=655 data-nosnippet>655</a>            ),
+<a href=#656 id=656 data-nosnippet>656</a>            (<span class="string">"transparencia-beneficios"</span>, <span class="string">"transparencia"</span>, <span class="string">"beneficios/"</span>),
+<a href=#657 id=657 data-nosnippet>657</a>            (
+<a href=#658 id=658 data-nosnippet>658</a>                <span class="string">"transparencia-servidores-ativos"</span>,
+<a href=#659 id=659 data-nosnippet>659</a>                <span class="string">"transparencia"</span>,
+<a href=#660 id=660 data-nosnippet>660</a>                <span class="string">"servidores-ativos/"</span>,
+<a href=#661 id=661 data-nosnippet>661</a>            ),
+<a href=#662 id=662 data-nosnippet>662</a>            (<span class="string">"ana"</span>, <span class="string">"ana"</span>, <span class="string">"estacoes-"</span>),
+<a href=#663 id=663 data-nosnippet>663</a>            (<span class="string">"b3"</span>, <span class="string">"b3"</span>, <span class="string">"cotahist/"</span>),
+<a href=#664 id=664 data-nosnippet>664</a>            (<span class="string">"emendas-cgu"</span>, <span class="string">"emendas"</span>, <span class="string">"cgu/"</span>),
+<a href=#665 id=665 data-nosnippet>665</a>            (<span class="string">"emendas-tesouro"</span>, <span class="string">"emendas"</span>, <span class="string">"repasses/"</span>),
+<a href=#666 id=666 data-nosnippet>666</a>        ];
+<a href=#667 id=667 data-nosnippet>667</a>        <span class="kw">for </span>(nome, raw, prefixo) <span class="kw">in </span>casos {
+<a href=#668 id=668 data-nosnippet>668</a>            <span class="kw">let </span>fonte = catalogo
+<a href=#669 id=669 data-nosnippet>669</a>                .iter()
+<a href=#670 id=670 data-nosnippet>670</a>                .find(|f| f.nome == nome)
+<a href=#671 id=671 data-nosnippet>671</a>                .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"{nome} ausente no catálogo"</span>));
+<a href=#672 id=672 data-nosnippet>672</a>            <span class="macro">assert_eq!</span>(fonte.fonte_raw, raw, <span class="string">"raw errado para {nome}"</span>);
+<a href=#673 id=673 data-nosnippet>673</a>            <span class="macro">assert_eq!</span>(fonte.prefixo_recurso, prefixo, <span class="string">"prefixo errado para {nome}"</span>);
+<a href=#674 id=674 data-nosnippet>674</a>            <span class="kw">let _ </span>= fonte.decodificador();
+<a href=#675 id=675 data-nosnippet>675</a>        }
+<a href=#676 id=676 data-nosnippet>676</a>    }
+<a href=#677 id=677 data-nosnippet>677</a>}
 </code></pre></div></section></main></body></html>
