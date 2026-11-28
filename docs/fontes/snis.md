@@ -78,14 +78,15 @@ Cada recurso `agua/ano=2024` cobre um par (módulo, ano) único. `TarefaDeArquiv
 
 ## Refino (Bronze)
 
-`DecodificadorSnis` abre o ZIP, filtra XLSX em subpastas "Base Municipal", e para cada planilha:
+`DecodificadorSnis` abre o ZIP (incluindo ZIPs aninhados), filtra XLSX que não sejam Consolidado nem Locais, e para cada planilha:
 
-1. Localiza a linha-cabeçalho (primeira com `cod_IBGE` na coluna A)
-2. Usa os códigos máquina dessa linha como nomes de coluna
-3. Converte todas as linhas de dados para strings
-4. Adiciona coluna `_planilha` com o nome do arquivo de origem
+1. Localiza a linha-cabeçalho buscando `cod_ibge` (prioridade) ou `Código IBGE` em qualquer coluna
+2. Detecta o offset da coluna IBGE e recorta colunas/dados a partir dele
+3. Usa os códigos máquina dessa linha como nomes de coluna
+4. Converte todas as linhas de dados para strings (pula linhas onde a coluna IBGE está vazia)
+5. Adiciona coluna `_planilha` com o nome do arquivo de origem
 
-Resultado: um Parquet por planilha "Base Municipal" encontrada no ZIP.
+Resultado: um Parquet por planilha municipal encontrada no ZIP.
 
 ## Etiquetas disponíveis para filtro
 
