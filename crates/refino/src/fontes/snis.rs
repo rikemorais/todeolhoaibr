@@ -85,10 +85,6 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
 
     let linhas: Vec<Vec<Data>> = planilha.rows().map(|r| r.to_vec()).collect();
 
-    let eh_ibge = |c: &Data| {
-        let txt = c.to_string().to_lowercase();
-        txt.contains("cod_ibge") || txt.contains("digo ibge")
-    };
     let cabecalho_idx = match linhas
         .iter()
         .position(|l| {
@@ -107,7 +103,12 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
 
     let col_offset = linhas[cabecalho_idx]
         .iter()
-        .position(|c| eh_ibge(c))
+        .position(|c| c.to_string().to_lowercase().contains("cod_ibge"))
+        .or_else(|| {
+            linhas[cabecalho_idx]
+                .iter()
+                .position(|c| c.to_string().to_lowercase().contains("digo ibge"))
+        })
         .unwrap_or(0);
 
     let colunas: Vec<String> = linhas[cabecalho_idx][col_offset..]
