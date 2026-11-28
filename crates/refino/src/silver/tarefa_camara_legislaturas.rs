@@ -14,7 +14,7 @@ use super::{
 };
 use crate::{SnapshotBronze, executor_sql::ConfiguracaoExecutorSql};
 
-const REGRA: &str = "camara-legislatura-periodo-v2";
+const REGRA: &str = "camara-legislatura-periodo-v3";
 const SQL: &str = include_str!("../../sql/silver/camara_legislaturas.sql");
 
 /// Tarefa Silver para o recurso Bronze `legislaturas` da Câmara.
