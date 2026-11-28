@@ -15,7 +15,7 @@ struct EnvelopeDeEntes {
 #[derive(Deserialize)]
 struct Ente {
     cod_ibge: u64,
-    uf: String,
+    uf: Option<String>,
 }
 
 fn parsear_entes(corpo: &[u8], uf: &str) -> Result<Vec<u64>, String> {
@@ -24,7 +24,7 @@ fn parsear_entes(corpo: &[u8], uf: &str) -> Result<Vec<u64>, String> {
     Ok(envelope
         .items
         .into_iter()
-        .filter(|ente| ente.uf == uf)
+        .filter(|ente| ente.uf.as_deref() == Some(uf))
         .map(|ente| ente.cod_ibge)
         .collect())
 }
