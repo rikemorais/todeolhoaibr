@@ -5,10 +5,10 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 #[cfg(test)]
-use arrow::array::{Array, Date32Array, RecordBatch, StringArray, UInt16Array};
+use arrow::array::{Array, Date32Array, Int32Array, RecordBatch, StringArray, UInt16Array};
 use arrow::datatypes::{DataType, Field, Schema};
 #[cfg(test)]
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 #[cfg(test)]
 use thiserror::Error;
 
@@ -39,7 +39,7 @@ pub fn esquema_camara_legislaturas() -> Arc<Schema> {
         Field::new("id", DataType::UInt16, false),
         Field::new("data_inicio", DataType::Date32, false),
         Field::new("data_fim", DataType::Date32, false),
-        Field::new("ano_eleicao", DataType::UInt16, false),
+        Field::new("ano_eleicao", DataType::Int32, true),
         Field::new("uri", DataType::Utf8, true),
         Field::new("_tdoa_origem_manifesto", DataType::Utf8, false),
         Field::new("_tdoa_origem_parte", DataType::Utf8, false),
@@ -53,7 +53,7 @@ pub fn transformar_camara_legislaturas(
     lote: &RecordBatch,
 ) -> Result<RecordBatch, ErroCamaraLegislaturasSilver> {
     let schema = lote.schema();
-    let indices: Vec<usize> = ["id", "dataInicio", "dataFim", "dataEleicao", "uri"]
+    let indices: Vec<usize> = ["id", "dataInicio", "dataFim", "uri"]
         .iter()
         .map(|nome| {
             schema
@@ -80,7 +80,7 @@ pub fn transformar_camara_legislaturas(
     let mut legislaturas = Vec::with_capacity(lote.num_rows());
     let mut inicios = Vec::with_capacity(lote.num_rows());
     let mut fins = Vec::with_capacity(lote.num_rows());
-    let mut anos = Vec::with_capacity(lote.num_rows());
+    let mut anos: Vec<i32> = Vec::with_capacity(lote.num_rows());
     for linha in 0..lote.num_rows() {
         let parse =
             |indice: usize| (!arrays[indice].is_null(linha)).then(|| arrays[indice].value(linha));
@@ -96,9 +96,7 @@ pub fn transformar_camara_legislaturas(
         let fim = parse(2)
             .and_then(parse_data)
             .ok_or(ErroCamaraLegislaturasSilver::Valor { linha })?;
-        let ano = parse(3)
-            .and_then(|texto| texto.parse::<u16>().ok())
-            .ok_or(ErroCamaraLegislaturasSilver::Valor { linha })?;
+        let ano = inicio.year() - 1;
         if fim < inicio {
             return Err(ErroCamaraLegislaturasSilver::Valor { linha });
         }
@@ -107,7 +105,7 @@ pub fn transformar_camara_legislaturas(
         fins.push(fim);
         anos.push(ano);
     }
-    let uri = arrays[4].clone();
+    let uri = arrays[3].clone();
     let para_dias = |data: NaiveDate| {
         data.signed_duration_since(NaiveDate::from_ymd_opt(1970, 1, 1).expect("epoch válida"))
             .num_days() as i32
@@ -120,7 +118,7 @@ pub fn transformar_camara_legislaturas(
         Arc::new(Date32Array::from(
             fins.into_iter().map(para_dias).collect::<Vec<_>>(),
         )),
-        Arc::new(UInt16Array::from(anos)),
+        Arc::new(Int32Array::from(anos)),
         Arc::new(uri.clone()),
     ];
     colunas.extend(crate::executor_sql::colunas_linhagem_teste(lote.num_rows()));
@@ -141,7 +139,6 @@ mod testes {
         ids: Vec<Option<&str>>,
         inicio: Vec<Option<&str>>,
         fim: Vec<Option<&str>>,
-        ano: Vec<Option<&str>>,
     ) -> RecordBatch {
         let quantidade = ids.len();
         let uris =
@@ -150,7 +147,6 @@ mod testes {
             ("id", Arc::new(StringArray::from(ids)) as _),
             ("dataInicio", Arc::new(StringArray::from(inicio)) as _),
             ("dataFim", Arc::new(StringArray::from(fim)) as _),
-            ("dataEleicao", Arc::new(StringArray::from(ano)) as _),
             ("uri", Arc::new(StringArray::from(uris)) as _),
         ])
         .unwrap()
@@ -162,7 +158,6 @@ mod testes {
             vec![Some("57")],
             vec![Some("2023-02-01")],
             vec![Some("2027-01-31")],
-            vec![Some("2022")],
         );
         let silver = transformar_camara_legislaturas(&bronze).unwrap();
         assert_eq!(silver.schema(), esquema_camara_legislaturas());
@@ -192,7 +187,6 @@ mod testes {
             vec![Some("57"), Some("57")],
             vec![Some("2023-02-01"); 2],
             vec![Some("2027-01-31"); 2],
-            vec![Some("2022"); 2],
         );
         assert_eq!(
             transformar_camara_legislaturas(&duplicada),
@@ -202,7 +196,6 @@ mod testes {
             vec![Some("57")],
             vec![Some("2027-01-31")],
             vec![Some("2023-02-01")],
-            vec![Some("2022")],
         );
         assert_eq!(
             transformar_camara_legislaturas(&invertida),

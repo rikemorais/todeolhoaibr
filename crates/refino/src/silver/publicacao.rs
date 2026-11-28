@@ -276,6 +276,9 @@ async fn publicar_transformacao_sql_interno(
         };
         erro_manifesto(recurso, detalhe)
     })?;
+    if entrada.linhas_bronze() == 0 {
+        return Ok(ResumoDaTarefa::default());
+    }
     let diretorio_spill = entrada.diretorio_execucao().join("spill");
     std::fs::create_dir(&diretorio_spill).map_err(|_| {
         erro_manifesto(
