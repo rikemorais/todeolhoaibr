@@ -26,10 +26,7 @@ impl Decodificador for DecodificadorSnis {
     }
 }
 
-fn extrair_xlsx_recursivo(
-    bytes: &[u8],
-    partes: &mut Vec<ParteBronze>,
-) -> Result<(), ErroDeRefino> {
+fn extrair_xlsx_recursivo(bytes: &[u8], partes: &mut Vec<ParteBronze>) -> Result<(), ErroDeRefino> {
     let cursor = Cursor::new(bytes);
     let mut zip = zip::ZipArchive::new(cursor)
         .map_err(|erro| ErroDeRefino::Decodificacao(format!("ZIP inválido: {erro}")))?;
@@ -94,11 +91,15 @@ fn decodificar_xlsx(bytes: &[u8], nome_arquivo: &str) -> Result<Option<ParteBron
     };
     let cabecalho_idx = match linhas
         .iter()
-        .position(|l| l.iter().any(|c| c.to_string().to_lowercase().contains("cod_ibge")))
+        .position(|l| {
+            l.iter()
+                .any(|c| c.to_string().to_lowercase().contains("cod_ibge"))
+        })
         .or_else(|| {
-            linhas
-                .iter()
-                .position(|l| l.iter().any(|c| c.to_string().to_lowercase().contains("digo ibge")))
+            linhas.iter().position(|l| {
+                l.iter()
+                    .any(|c| c.to_string().to_lowercase().contains("digo ibge"))
+            })
         }) {
         Some(idx) => idx,
         None => return Ok(None),
@@ -333,8 +334,11 @@ mod testes {
         let outer_zip = {
             let mut buf = Cursor::new(Vec::new());
             let mut zip = ZipWriter::new(&mut buf);
-            zip.start_file("SINISA_PLUVIAIS_Indicadores.zip", SimpleFileOptions::default())
-                .unwrap();
+            zip.start_file(
+                "SINISA_PLUVIAIS_Indicadores.zip",
+                SimpleFileOptions::default(),
+            )
+            .unwrap();
             zip.write_all(&inner_zip).unwrap();
             zip.finish().unwrap();
             buf.into_inner()

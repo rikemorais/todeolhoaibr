@@ -216,10 +216,7 @@ async fn execucoes(
     }
 }
 
-async fn interromper(
-    State(estado): State<EstadoDoPainel>,
-    Path(id): Path<String>,
-) -> Response {
+async fn interromper(State(estado): State<EstadoDoPainel>, Path(id): Path<String>) -> Response {
     let Some(sinalizador) = &estado.sinalizador else {
         return (
             StatusCode::NOT_IMPLEMENTED,
