@@ -1,6 +1,6 @@
 #!/bin/sh
 # Ponto de entrada do serviço de consulta (DuckDB). Monta o init SQL (extensões,
-# limites, segredo S3 do versitygw e as views Bronze/Silver) e sobe o console web, a UI ou o SQL.
+# limites, segredo S3 do versitygw e as views Bronze/Silver/Gold) e sobe o console web, a UI ou o SQL.
 #
 #   web  (padrão)  Sobe o console SQL web (nosso, self-hosted) em primeiro plano.
 #   ui             Sobe a DuckDB Local UI (frontend vem de ui.duckdb.org; instável — ver #167).

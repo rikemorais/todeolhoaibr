@@ -80,9 +80,9 @@ enum Comando {
     },
     /// Executa a ingestão sem o menu e grava os dados na camada Raw
     Executar(ArgumentosDeExecucao),
-    /// Refina dados para o medalhão (`bronze` ou `silver bcb`, em Parquet)
+    /// Refina dados para o medalhão (`bronze`, `silver` ou `gold`, em Parquet)
     Refinar {
-        /// Camada de destino (`bronze` ou `silver`)
+        /// Camada de destino (`bronze`, `silver` ou `gold`)
         camada: String,
         /// Fonte de refino (veja o catálogo do refino, ex.: `camara-despesas`)
         fonte: Option<String>,
@@ -762,13 +762,17 @@ async fn refinar(
         }
         return refinar_bcb_silver(fonte, todas, intervalo).await;
     }
+    if camada == "gold" {
+        if !filtros.is_empty() {
+            bail!("--filtro não está disponível para a camada gold");
+        }
+        return refinar_gold(fonte, todas, intervalo).await;
+    }
     if !filtros.is_empty() {
         bail!("--filtro só vale para `silver tse-votacao-secao`");
     }
     if camada != "bronze" {
-        bail!(
-            "camada desconhecida: {camada}. Disponíveis: bronze e silver (BCB, IBGE, Câmara, Senado e TSE)."
-        );
+        bail!("camada desconhecida: {camada}. Disponíveis: bronze, silver e gold.");
     }
     let fontes = fontes_de_refino(fonte, todas)?;
 
@@ -3079,6 +3083,21 @@ fn imprimir(relatorio: &RelatorioDaExecucao) {
             resultado.duracao.as_secs_f64()
         );
     }
+}
+
+async fn refinar_gold(
+    _fonte: Option<String>,
+    todas: bool,
+    _intervalo: Option<u64>,
+) -> Result<bool> {
+    if !todas && _fonte.is_none() {
+        bail!("informe uma fonte gold ou --todas");
+    }
+    let gold: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("gold")?)?);
+    gold.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+    println!("Camada Gold: nenhum contrato registrado ainda. Use as fases do epic #544.");
+    Ok(true)
 }
 
 /// Configuração do armazenamento para um dos buckets: `raw` ou `execucoes`.
