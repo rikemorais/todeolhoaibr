@@ -744,6 +744,15 @@ async fn refinar(
         if fonte.as_deref() == Some("transparencia-servidores-ativos") {
             return refinar_transparencia_servidores_ativos_silver(intervalo).await;
         }
+        if fonte.as_deref() == Some("comex-mun") {
+            return refinar_comex_mun_silver(intervalo).await;
+        }
+        if fonte.as_deref() == Some("comex-ncm") {
+            return refinar_comex_ncm_silver(intervalo).await;
+        }
+        if fonte.as_deref() == Some("ibge-demografia-empresas") {
+            return refinar_ibge_demografia_silver(intervalo).await;
+        }
         if fonte
             .as_deref()
             .is_some_and(|nome| nome.starts_with("ibge-"))
@@ -1434,6 +1443,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             let snis_esgoto = refinar_snis_esgoto_silver(None).await?;
             let snis_pluviais = refinar_snis_pluviais_silver(None).await?;
             let snis_residuos = refinar_snis_residuos_silver(None).await?;
+            let comex_mun = refinar_comex_mun_silver(None).await?;
+            let comex_ncm = refinar_comex_ncm_silver(None).await?;
+            let ibge_demografia = refinar_ibge_demografia_silver(None).await?;
             Ok(bcb
                 && ibge
                 && senado
@@ -1475,7 +1487,10 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && snis_agua
                 && snis_esgoto
                 && snis_pluviais
-                && snis_residuos)
+                && snis_residuos
+                && comex_mun
+                && comex_ncm
+                && ibge_demografia)
         }
         Some(segundos) => {
             println!(
@@ -1640,6 +1655,15 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 }
                 if let Err(erro) = refinar_snis_residuos_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver SNIS resíduos: {erro:#}");
+                }
+                if let Err(erro) = refinar_comex_mun_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver Comex município: {erro:#}");
+                }
+                if let Err(erro) = refinar_comex_ncm_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver Comex NCM: {erro:#}");
+                }
+                if let Err(erro) = refinar_ibge_demografia_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver IBGE demografia: {erro:#}");
                 }
                 tokio::time::sleep(Duration::from_secs(segundos)).await;
             }
@@ -3964,6 +3988,129 @@ async fn refinar_snis_residuos_silver(intervalo: Option<u64>) -> Result<bool> {
         intervalo,
     )
     .await
+}
+
+async fn refinar_comex_mun_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "comex-mun",
+        "comex-municipio-comercio-v1",
+        include_str!("../../refino/sql/silver/comex_mun.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_comex_ncm_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "comex-ncm",
+        "comex-ncm-comercio-v1",
+        include_str!("../../refino/sql/silver/comex_ncm.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_ibge_demografia_silver(intervalo: Option<u64>) -> Result<bool> {
+    let catalogo = catalogo_refino();
+    let item = catalogo
+        .iter()
+        .find(|f| f.nome == "ibge-demografia-empresas")
+        .context("fonte ibge-demografia-empresas não encontrada no catálogo")?;
+    let raw_s3 = ArmazenamentoS3::novo(configuracao_s3("raw")?)?;
+    let bronze: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("bronze")?)?);
+    let silver: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("silver")?)?);
+    bronze.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+    silver.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+
+    let mut tarefas = Vec::new();
+    for recurso in recursos_no_raw(&raw_s3, item).await? {
+        let (regra, sql): (&str, &str) = match recurso.as_str() {
+            "demografia-empresas/natalidade-mortalidade-porte" => (
+                "ibge-demografia-natalidade-mortalidade-porte-v1",
+                include_str!(
+                    "../../refino/sql/silver/ibge_demografia_natalidade_mortalidade_porte.sql"
+                ),
+            ),
+            "demografia-empresas/natalidade-mortalidade-uf" => (
+                "ibge-demografia-natalidade-mortalidade-uf-v1",
+                include_str!(
+                    "../../refino/sql/silver/ibge_demografia_natalidade_mortalidade_uf.sql"
+                ),
+            ),
+            "demografia-empresas/sobrevivencia-porte" => (
+                "ibge-demografia-sobrevivencia-porte-v1",
+                include_str!("../../refino/sql/silver/ibge_demografia_sobrevivencia_porte.sql"),
+            ),
+            "demografia-empresas/sobrevivencia-uf" => (
+                "ibge-demografia-sobrevivencia-uf-v1",
+                include_str!("../../refino/sql/silver/ibge_demografia_sobrevivencia_uf.sql"),
+            ),
+            _ => continue,
+        };
+        let Some(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), item.fonte_raw, &recurso)
+            .await
+            .context("não foi possível ler o snapshot Bronze")?
+        else {
+            continue;
+        };
+        let mut tarefa = TarefaDeSilverSql::nova_para_contrato(
+            Arc::clone(&bronze),
+            Arc::new(snapshot),
+            "ibge-demografia-empresas",
+            &recurso,
+            None,
+            regra,
+            sql,
+        );
+        tarefa = tarefa.com_fonte_bronze("ibge");
+        if intervalo.is_none() || tarefa.pendente(silver.as_ref()).await? {
+            tarefas.push(TarefaPlanejada::nova(tarefa));
+        }
+    }
+    if tarefas.is_empty() {
+        println!("Nada a refinar na Silver ibge-demografia-empresas (em dia ou não ingerido).");
+        return Ok(true);
+    }
+    let iniciada_em = Utc::now();
+    let contexto = ContextoDeExecucao {
+        id_execucao: format!(
+            "{}-{}",
+            iniciada_em.format("%Y%m%dT%H%M%SZ"),
+            Uuid::new_v4().simple()
+        ),
+        iniciada_em,
+        armazenamento: Arc::clone(&silver),
+        http: Arc::new(ClienteHttpComRetentativas::novo(
+            PoliticaDeRetentativas::default(),
+        )?),
+        progresso: None,
+    };
+    let historico = Arc::new(historico()?);
+    historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+    let dag = DagDeIngestao::construir("ibge-demografia-empresas", tarefas)?;
+    let dags = vec![dag];
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(&contexto.id_execucao, Camada::Silver, iniciada_em, &dags)?,
+            historico.clone(),
+        )
+        .com_sinalizador(historico),
+    );
+    let cancelamento = registrador.token_de_cancelamento();
+    registrador.publicar().await;
+    tokio::spawn({
+        let registrador = Arc::clone(&registrador);
+        async move { registrador.manter_batimento().await }
+    });
+    let relatorio = ExecutorDeDag::novo(concorrencia()?)
+        .executar_com_cancelamento(&dags[0], &contexto, registrador.as_ref(), cancelamento)
+        .await?;
+    imprimir(&relatorio);
+    registrador.concluir().await;
+    println!("\nexecução Silver: {}", contexto.id_execucao);
+    Ok(relatorio.sucesso())
 }
 
 #[cfg(test)]
