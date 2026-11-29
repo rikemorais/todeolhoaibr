@@ -24,8 +24,9 @@ use todeolho_nucleo::{
     RegistroDeExecucao, RelatorioDaExecucao, RespostaDeDespacho, Tarefa, TarefaPlanejada,
 };
 use todeolho_refino::{
-    FiltrosSqlEmendas, FonteDeRefino, SQL_CNPJ_EMPRESAS, SQL_CNPJ_ESTABELECIMENTOS,
-    SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS, SQL_EMENDAS_CGU,
+    FiltrosSqlEmendas, FonteDeRefino, SQL_CNPJ_CNAES, SQL_CNPJ_EMPRESAS, SQL_CNPJ_ESTABELECIMENTOS,
+    SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS, SQL_CNPJ_NATUREZAS,
+    SQL_CNPJ_PAISES, SQL_CNPJ_QUALIFICACOES, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS, SQL_EMENDAS_CGU,
     SQL_EMENDAS_SIGA_BRASIL, SQL_EMENDAS_TESOURO, SQL_EMENDAS_TRANSFEREGOV, SnapshotBronze,
     TarefaDeBronze, TarefaDeSilverBcb, TarefaDeSilverCamaraDeputados, TarefaDeSilverCamaraDespesas,
     TarefaDeSilverCamaraLegislaturas, TarefaDeSilverCamaraPartidos,
@@ -3512,7 +3513,7 @@ async fn refinar_b3_silver(intervalo: Option<u64>) -> Result<bool> {
 
 async fn refinar_cnpj_silver(intervalo: Option<u64>, tabela: &str) -> Result<bool> {
     let (nome_catalogo, regra, sql): (&str, &str, &str) = match tabela {
-        "empresas" => ("cnpj-empresas", "cnpj-empresas-v1", SQL_CNPJ_EMPRESAS),
+        "empresas" => ("cnpj-empresas", "cnpj-empresas-v2", SQL_CNPJ_EMPRESAS),
         "estabelecimentos" => (
             "cnpj-estabelecimentos",
             "cnpj-estabelecimentos-v1",
@@ -3520,11 +3521,21 @@ async fn refinar_cnpj_silver(intervalo: Option<u64>, tabela: &str) -> Result<boo
         ),
         "socios" => ("cnpj-socios", "cnpj-socios-v1", SQL_CNPJ_SOCIOS),
         "simples" => ("cnpj-simples", "cnpj-simples-v1", SQL_CNPJ_SIMPLES),
+        "cnaes" => ("cnpj-cnaes", "cnpj-cnaes-v1", SQL_CNPJ_CNAES),
+        "motivos" => ("cnpj-motivos", "cnpj-motivos-v1", SQL_CNPJ_MOTIVOS),
+        "municipios" => ("cnpj-municipios", "cnpj-municipios-v1", SQL_CNPJ_MUNICIPIOS),
+        "naturezas" => ("cnpj-naturezas", "cnpj-naturezas-v1", SQL_CNPJ_NATUREZAS),
+        "paises" => ("cnpj-paises", "cnpj-paises-v1", SQL_CNPJ_PAISES),
+        "qualificacoes" => (
+            "cnpj-qualificacoes",
+            "cnpj-qualificacoes-v1",
+            SQL_CNPJ_QUALIFICACOES,
+        ),
         "eventos" => {
             return refinar_cnpj_eventos(intervalo).await;
         }
         _ => bail!(
-            "tabela CNPJ desconhecida: {tabela}. Disponíveis: empresas, estabelecimentos, socios, simples, eventos"
+            "tabela CNPJ desconhecida: {tabela}. Disponíveis: empresas, estabelecimentos, socios, simples, cnaes, motivos, municipios, naturezas, paises, qualificacoes, eventos"
         ),
     };
 
