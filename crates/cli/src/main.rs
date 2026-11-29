@@ -302,7 +302,7 @@ async fn despachar_execucao(nome: String, camada: Camada) -> Result<()> {
             eprintln!("despacho de silver pelo painel ainda não implementado: {nome}");
         }
         Camada::Gold => {
-            eprintln!("despacho de gold pelo painel ainda não implementado: {nome}");
+            bail!("despacho de gold pelo painel ainda não implementado: {nome}");
         }
     }
     Ok(())
@@ -3503,7 +3503,27 @@ async fn refinar_gold(
             });
         }
 
-        if !tarefa.pendente(gold.as_ref()).await? {
+        let pendente = match tarefa.pendente(gold.as_ref()).await {
+            Ok(p) => p,
+            Err(erro) => {
+                let msg = format!("{erro:#}");
+                println!(
+                    "  gold_{}_{}:  FALHOU ao verificar: {msg}",
+                    contrato.fonte, contrato.recurso
+                );
+                let resultado = ResultadoDaTarefa {
+                    nome: nome_tarefa.clone(),
+                    estado: EstadoDaTarefa::Falhou(msg),
+                    duracao: Duration::ZERO,
+                };
+                registrador
+                    .tarefa_finalizada(&nome_tarefa, &resultado)
+                    .await;
+                sucesso = false;
+                continue;
+            }
+        };
+        if !pendente {
             println!("  gold_{}_{}:  em dia", contrato.fonte, contrato.recurso);
             let resultado = ResultadoDaTarefa {
                 nome: nome_tarefa.clone(),
@@ -3534,13 +3554,32 @@ async fn refinar_gold(
             contrato.fonte, contrato.recurso
         );
         let inicio = std::time::Instant::now();
+        let http = match ClienteHttpComRetentativas::novo(PoliticaDeRetentativas::default()) {
+            Ok(h) => Arc::new(h),
+            Err(erro) => {
+                let duracao = inicio.elapsed();
+                let msg = format!("{erro:#}");
+                println!(
+                    "  gold_{}_{}:  FALHOU (HTTP): {msg}",
+                    contrato.fonte, contrato.recurso
+                );
+                let resultado = ResultadoDaTarefa {
+                    nome: nome_tarefa.clone(),
+                    estado: EstadoDaTarefa::Falhou(msg),
+                    duracao,
+                };
+                registrador
+                    .tarefa_finalizada(&nome_tarefa, &resultado)
+                    .await;
+                sucesso = false;
+                continue;
+            }
+        };
         let contexto = ContextoDeExecucao {
             armazenamento: Arc::clone(&gold),
             id_execucao: id_execucao.clone(),
             iniciada_em,
-            http: Arc::new(ClienteHttpComRetentativas::novo(
-                PoliticaDeRetentativas::default(),
-            )?),
+            http,
             progresso: None,
         };
         match tarefa.executar(&contexto).await {
