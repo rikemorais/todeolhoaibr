@@ -106,6 +106,8 @@ pub enum Camada {
     Bronze,
     /// Refino: grava a camada `silver`.
     Silver,
+    /// Refino: grava a camada `gold`.
+    Gold,
 }
 
 /// Situação geral de uma execução, calculada a partir do registro.
