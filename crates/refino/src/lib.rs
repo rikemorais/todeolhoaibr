@@ -38,6 +38,10 @@ pub use fontes::{
 };
 pub use gold::TarefaDeGoldSql;
 pub use gold::executor::TabelaSilver;
+pub use gold::resolvedor::{
+    EntradaSilver, EntradaSilverParticionada, resolver_tabelas_silver,
+    resolver_tabelas_silver_misto,
+};
 pub use linhagem::{LeitorDeParteBronze, LoteBronze, OrigemParteBronze, ReferenciaLinhaBronze};
 pub use silver::TarefaDeSilverIpeadata;
 pub use silver::TarefaDeSilverSql;

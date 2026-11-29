@@ -24,11 +24,12 @@ use todeolho_nucleo::{
     RegistroDeExecucao, RelatorioDaExecucao, RespostaDeDespacho, Tarefa, TarefaPlanejada,
 };
 use todeolho_refino::{
-    ConfiguracaoExecutorSql, FiltrosSqlEmendas, FonteDeRefino, SQL_CNPJ_CNAES, SQL_CNPJ_EMPRESAS,
-    SQL_CNPJ_ESTABELECIMENTOS, SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS,
-    SQL_CNPJ_NATUREZAS, SQL_CNPJ_PAISES, SQL_CNPJ_QUALIFICACOES, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS,
-    SQL_EMENDAS_CGU, SQL_EMENDAS_SIGA_BRASIL, SQL_EMENDAS_TESOURO, SQL_EMENDAS_TRANSFEREGOV,
-    SnapshotBronze, TarefaDeBronze, TarefaDeSilverBcb, TarefaDeSilverCamaraDeputados,
+    ConfiguracaoExecutorSql, EntradaSilver, EntradaSilverParticionada, FiltrosSqlEmendas,
+    FonteDeRefino, SQL_CNPJ_CNAES, SQL_CNPJ_EMPRESAS, SQL_CNPJ_ESTABELECIMENTOS,
+    SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS, SQL_CNPJ_NATUREZAS,
+    SQL_CNPJ_PAISES, SQL_CNPJ_QUALIFICACOES, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS, SQL_EMENDAS_CGU,
+    SQL_EMENDAS_SIGA_BRASIL, SQL_EMENDAS_TESOURO, SQL_EMENDAS_TRANSFEREGOV, SnapshotBronze,
+    TarefaDeBronze, TarefaDeGoldSql, TarefaDeSilverBcb, TarefaDeSilverCamaraDeputados,
     TarefaDeSilverCamaraDespesas, TarefaDeSilverCamaraLegislaturas, TarefaDeSilverCamaraPartidos,
     TarefaDeSilverCamaraTramitacoes, TarefaDeSilverCamaraVotacoes, TarefaDeSilverCnpjEventos,
     TarefaDeSilverIbge, TarefaDeSilverIbgeLocalidades, TarefaDeSilverIbgeRendaPerCapita,
@@ -49,7 +50,7 @@ use todeolho_refino::{
     TarefaDeSilverTseReceitasDoadorOriginario2018, TarefaDeSilverTseReceitasDoadorOriginario2020,
     TarefaDeSilverTseReceitasDoadorOriginario2022, TarefaDeSilverTseReceitasPartidos2014,
     TarefaDeSilverTseReceitasPartidos2016, TarefaDeSilverTseVotacaoSecao, TipoLocalidadeIbge,
-    catalogo_refino, esquema_cnpj_eventos,
+    catalogo_refino, esquema_cnpj_eventos, resolver_tabelas_silver_misto,
 };
 use tracing_subscriber::EnvFilter;
 use uuid::Uuid;
@@ -3093,10 +3094,215 @@ async fn refinar_gold(
     if !todas && _fonte.is_none() {
         bail!("informe uma fonte gold ou --todas");
     }
+    let silver: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("silver")?)?);
     let gold: Arc<dyn ArmazenamentoRaw> =
         Arc::new(ArmazenamentoS3::novo(configuracao_s3("gold")?)?);
     gold.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
-    println!("Camada Gold: nenhum contrato registrado ainda. Use as fases do epic #544.");
+
+    struct ContratoGold {
+        fonte: &'static str,
+        recurso: &'static str,
+        regra: &'static str,
+        sql: &'static str,
+        simples: &'static [EntradaSilver],
+        particionadas: &'static [EntradaSilverParticionada],
+    }
+
+    static CONTRATOS: &[ContratoGold] = &[
+        ContratoGold {
+            fonte: "dim",
+            recurso: "regioes",
+            regra: "gold-dim-regioes-v1",
+            sql: include_str!("../../refino/sql/gold/dim_regioes.sql"),
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "regioes",
+                nome_tabela: "ibge_regioes",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "estados",
+            regra: "gold-dim-estados-v1",
+            sql: include_str!("../../refino/sql/gold/dim_estados.sql"),
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "estados",
+                nome_tabela: "ibge_estados",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "municipios",
+            regra: "gold-dim-municipios-v1",
+            sql: include_str!("../../refino/sql/gold/dim_municipios.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "estados",
+                    nome_tabela: "ibge_estados",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-municipios",
+                    recurso: "2026-10/municipios",
+                    nome_tabela: "cnpj_municipios",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "ibge",
+                prefixo_recurso: "populacao-municipios",
+                nome_tabela: "ibge_populacao_municipios",
+            }],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "cnaes",
+            regra: "gold-dim-cnaes-v1",
+            sql: include_str!("../../refino/sql/gold/dim_cnaes.sql"),
+            simples: &[EntradaSilver {
+                fonte: "cnpj-cnaes",
+                recurso: "2026-10/cnaes",
+                nome_tabela: "cnpj_cnaes",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "motivos",
+            regra: "gold-dim-motivos-v1",
+            sql: include_str!("../../refino/sql/gold/dim_motivos.sql"),
+            simples: &[EntradaSilver {
+                fonte: "cnpj-motivos",
+                recurso: "2026-10/motivos",
+                nome_tabela: "cnpj_motivos",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "naturezas",
+            regra: "gold-dim-naturezas-v1",
+            sql: include_str!("../../refino/sql/gold/dim_naturezas.sql"),
+            simples: &[EntradaSilver {
+                fonte: "cnpj-naturezas",
+                recurso: "2026-10/naturezas",
+                nome_tabela: "cnpj_naturezas",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "paises",
+            regra: "gold-dim-paises-v1",
+            sql: include_str!("../../refino/sql/gold/dim_paises.sql"),
+            simples: &[EntradaSilver {
+                fonte: "cnpj-paises",
+                recurso: "2026-10/paises",
+                nome_tabela: "cnpj_paises",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "qualificacoes",
+            regra: "gold-dim-qualificacoes-v1",
+            sql: include_str!("../../refino/sql/gold/dim_qualificacoes.sql"),
+            simples: &[EntradaSilver {
+                fonte: "cnpj-qualificacoes",
+                recurso: "2026-10/qualificacoes",
+                nome_tabela: "cnpj_qualificacoes",
+            }],
+            particionadas: &[],
+        },
+    ];
+
+    let id_execucao = Uuid::new_v4().to_string();
+    let iniciada_em = Utc::now();
+
+    let mut processados = 0usize;
+    for contrato in CONTRATOS {
+        let silver_ref = Arc::clone(&silver);
+        let simples = contrato.simples;
+        let particionadas = contrato.particionadas;
+        let resolvedor: todeolho_refino::gold::tarefa::ResolvedorSilver =
+            Box::new(move |silver_arm| {
+                Box::pin(async move {
+                    let dir = std::env::temp_dir()
+                        .join(format!("todeolho-gold-resolve-{}", uuid::Uuid::new_v4()));
+                    std::fs::create_dir_all(&dir).map_err(|e| {
+                        todeolho_nucleo::ErroDeIngestao::Manifesto {
+                            recurso: "gold".into(),
+                            detalhe: format!("falha ao criar diretório temporário: {e}"),
+                        }
+                    })?;
+                    let resultado =
+                        resolver_tabelas_silver_misto(silver_arm, simples, particionadas, &dir)
+                            .await;
+                    let _ = std::fs::remove_dir_all(&dir);
+                    resultado
+                })
+            });
+
+        let tarefa = TarefaDeGoldSql::nova(
+            silver_ref,
+            contrato.fonte,
+            contrato.recurso,
+            contrato.regra,
+            contrato.sql,
+            resolvedor,
+        );
+
+        if !tarefa.pendente(gold.as_ref()).await? {
+            println!("  gold_{}_{}:  em dia", contrato.fonte, contrato.recurso);
+            continue;
+        }
+
+        println!(
+            "  gold_{}_{}:  processando...",
+            contrato.fonte, contrato.recurso
+        );
+        let contexto = ContextoDeExecucao {
+            armazenamento: Arc::clone(&gold),
+            id_execucao: id_execucao.clone(),
+            iniciada_em,
+            http: Arc::new(ClienteHttpComRetentativas::novo(
+                PoliticaDeRetentativas::default(),
+            )?),
+            progresso: None,
+        };
+        let resumo = tarefa.executar(&contexto).await.with_context(|| {
+            format!(
+                "falha ao executar gold_{}_{}",
+                contrato.fonte, contrato.recurso
+            )
+        })?;
+        if resumo.reaproveitada {
+            println!(
+                "  gold_{}_{}:  reaproveitada",
+                contrato.fonte, contrato.recurso
+            );
+        } else {
+            println!(
+                "  gold_{}_{}:  {} parte(s), {} bytes",
+                contrato.fonte, contrato.recurso, resumo.partes, resumo.bytes
+            );
+            processados += 1;
+        }
+    }
+
+    if processados > 0 {
+        println!("Gold: {processados} dimensão(ões) publicada(s).");
+    } else {
+        println!("Gold: todas as dimensões em dia.");
+    }
     Ok(true)
 }
 

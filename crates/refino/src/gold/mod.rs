@@ -5,6 +5,11 @@
 //! múltiplas tabelas silver antes de executar o SQL de agregação.
 
 pub mod executor;
+pub mod resolvedor;
 pub mod tarefa;
 
+pub use resolvedor::{
+    EntradaSilver, EntradaSilverParticionada, resolver_tabelas_silver,
+    resolver_tabelas_silver_misto,
+};
 pub use tarefa::TarefaDeGoldSql;
