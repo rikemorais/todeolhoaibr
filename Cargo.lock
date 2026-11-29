@@ -2228,9 +2228,9 @@ dependencies = [
 
 [[package]]
 name = "ipnet"
-version = "2.12.2"
+version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "is_terminal_polyfill"
@@ -3727,7 +3727,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "todeolho-cli"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3745,7 +3745,7 @@ dependencies = [
 
 [[package]]
 name = "todeolho-fontes"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3766,7 +3766,7 @@ dependencies = [
 
 [[package]]
 name = "todeolho-infraestrutura"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3784,7 +3784,7 @@ dependencies = [
 
 [[package]]
 name = "todeolho-nucleo"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3800,7 +3800,7 @@ dependencies = [
 
 [[package]]
 name = "todeolho-painel"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3815,7 +3815,7 @@ dependencies = [
 
 [[package]]
 name = "todeolho-refino"
-version = "0.140.0"
+version = "0.141.0"
 dependencies = [
  "arrow",
  "async-trait",
