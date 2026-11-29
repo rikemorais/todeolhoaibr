@@ -3539,7 +3539,7 @@ async fn refinar_cnpj_silver(intervalo: Option<u64>, tabela: &str) -> Result<boo
         ),
     };
 
-    let filtro_tabela = format!("/{tabela}/");
+    let filtro_tabela = format!("/{tabela}");
 
     let raw_s3 = ArmazenamentoS3::novo(configuracao_s3("raw")?)?;
     let bronze: Arc<dyn ArmazenamentoRaw> =
@@ -3611,7 +3611,7 @@ async fn passada_cnpj_silver(
     let todos_recursos = recursos_no_raw(raw_s3, item_cnpj).await?;
     let recursos: Vec<&str> = todos_recursos
         .iter()
-        .filter(|r| r.contains(filtro_tabela))
+        .filter(|r| r.contains(&format!("{filtro_tabela}/")) || r.ends_with(filtro_tabela))
         .map(String::as_str)
         .collect();
 
