@@ -11,7 +11,7 @@ pub const SQL_CNPJ_EMPRESAS: &str = include_str!("../../sql/silver/cnpj_empresas
 pub fn esquema_cnpj_empresas() -> SchemaRef {
     Arc::new(Schema::new(vec![
         Field::new("cnpj_basico", DataType::Utf8, false),
-        Field::new("razao_social", DataType::Utf8, false),
+        Field::new("razao_social", DataType::Utf8, true),
         Field::new("natureza_juridica", DataType::Utf8, true),
         Field::new("qualificacao_responsavel", DataType::Utf8, true),
         Field::new("capital_social", DataType::Decimal128(18, 2), true),

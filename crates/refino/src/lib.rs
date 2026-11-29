@@ -58,6 +58,10 @@ pub use silver::camara_tramitacoes::{ano_do_recurso, esquema_camara_tramitacoes}
 pub use silver::camara_votacoes::ConjuntoCamaraVotacoes;
 #[cfg(test)]
 pub use silver::camara_votacoes::{ErroCamaraVotacoesSilver, validar_camara_votacoes};
+pub use silver::cnpj_auxiliares::{
+    SQL_CNPJ_CNAES, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS, SQL_CNPJ_NATUREZAS, SQL_CNPJ_PAISES,
+    SQL_CNPJ_QUALIFICACOES,
+};
 pub use silver::cnpj_empresas::{SQL_CNPJ_EMPRESAS, esquema_cnpj_empresas};
 pub use silver::cnpj_estabelecimentos::{SQL_CNPJ_ESTABELECIMENTOS, esquema_cnpj_estabelecimentos};
 pub use silver::cnpj_eventos::{SQL_CNPJ_EVENTOS_EMPRESAS, esquema_cnpj_eventos};

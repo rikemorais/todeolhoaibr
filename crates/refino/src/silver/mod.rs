@@ -9,6 +9,8 @@ pub mod camara_legislaturas;
 pub mod camara_partidos;
 pub mod camara_tramitacoes;
 pub mod camara_votacoes;
+/// Contratos Silver para tabelas de dimensão do CNPJ (cnaes, motivos, etc.).
+pub mod cnpj_auxiliares;
 pub mod cnpj_empresas;
 /// Contrato Silver para o cadastro de estabelecimentos da Receita Federal (CNPJ).
 pub mod cnpj_estabelecimentos;
@@ -168,6 +170,10 @@ pub use camara_partidos::{ErroCamaraPartidosSilver, transformar_camara_partidos}
 #[cfg(test)]
 pub use camara_tramitacoes::{ErroCamaraTramitacoesSilver, transformar_camara_tramitacoes};
 pub use camara_tramitacoes::{ano_do_recurso, esquema_camara_tramitacoes};
+pub use cnpj_auxiliares::{
+    SQL_CNPJ_CNAES, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS, SQL_CNPJ_NATUREZAS, SQL_CNPJ_PAISES,
+    SQL_CNPJ_QUALIFICACOES,
+};
 pub use cnpj_empresas::{SQL_CNPJ_EMPRESAS, esquema_cnpj_empresas};
 pub use cnpj_estabelecimentos::{SQL_CNPJ_ESTABELECIMENTOS, esquema_cnpj_estabelecimentos};
 pub use cnpj_eventos::{SQL_CNPJ_EVENTOS_EMPRESAS, esquema_cnpj_eventos};
