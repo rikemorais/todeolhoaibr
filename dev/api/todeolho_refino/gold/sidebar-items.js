@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["executor","tarefa"]};
+window.SIDEBAR_ITEMS = {"mod":["executor","resolvedor","tarefa"]};
