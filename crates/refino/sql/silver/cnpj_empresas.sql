@@ -1,4 +1,4 @@
--- Contrato cnpj.empresas.v1.
+-- Contrato cnpj.empresas.v2.
 -- Tipa colunas do cadastro de empresas da Receita Federal (Bronze all-string).
 SELECT
     NULLIF(TRIM(cnpj_basico), '')           AS cnpj_basico,
