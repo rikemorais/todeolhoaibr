@@ -18,6 +18,10 @@ pub mod cnpj_eventos;
 pub mod cnpj_simples;
 /// Contrato Silver para o quadro societário da Receita Federal (CNPJ).
 pub mod cnpj_socios;
+/// Contrato Silver para comércio exterior por município (Comex Stat / MDIC).
+pub mod comex_mun;
+/// Contrato Silver para comércio exterior por NCM (Comex Stat / MDIC).
+pub mod comex_ncm;
 /// Contrato Silver para o cadastro de empresas da Receita Federal (CNPJ).
 pub mod conab_safras;
 pub mod cvm_dfp;
@@ -25,6 +29,8 @@ pub mod cvm_itr;
 /// Contratos SQL Silver para os dois conjuntos de emendas parlamentares.
 pub mod emendas;
 pub mod ibge_agregados;
+/// Contratos Silver para demografia de empresas (IBGE / SIDRA).
+pub mod ibge_demografia;
 /// Esquema Silver para as unidades federativas do IBGE.
 pub mod ibge_estados;
 /// Esquema Silver para os municípios do IBGE.
