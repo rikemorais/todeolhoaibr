@@ -3455,6 +3455,7 @@ async fn refinar_gold(
     let registrador = Arc::new(
         RegistradorDeExecucao::novo(registro, historico.clone()).com_sinalizador(historico),
     );
+    let cancelamento = registrador.token_de_cancelamento();
     registrador.publicar().await;
     tokio::spawn({
         let registrador = Arc::clone(&registrador);
@@ -3462,7 +3463,11 @@ async fn refinar_gold(
     });
 
     let mut processados = 0usize;
+    let mut sucesso = true;
     for contrato in CONTRATOS {
+        if cancelamento.is_cancelled() {
+            break;
+        }
         let nome_tarefa = format!("gold_{}_{}", contrato.fonte, contrato.recurso);
         let silver_ref = Arc::clone(&silver);
         let simples = contrato.simples;
@@ -3582,17 +3587,20 @@ async fn refinar_gold(
                 registrador
                     .tarefa_finalizada(&nome_tarefa, &resultado)
                     .await;
+                sucesso = false;
             }
         }
     }
     registrador.concluir().await;
 
-    if processados > 0 {
+    if cancelamento.is_cancelled() {
+        println!("\nexecução gold interrompida pelo painel.");
+    } else if processados > 0 {
         println!("Gold: {processados} dimensão(ões) publicada(s).");
     } else {
         println!("Gold: todas as dimensões em dia.");
     }
-    Ok(true)
+    Ok(sucesso)
 }
 
 /// Configuração do armazenamento para um dos buckets: `raw` ou `execucoes`.
