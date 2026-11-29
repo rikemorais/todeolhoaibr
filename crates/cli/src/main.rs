@@ -3139,11 +3139,23 @@ async fn refinar_gold(
             recurso: "municipios",
             regra: "gold-dim-municipios-v1",
             sql: include_str!("../../refino/sql/gold/dim_municipios.sql"),
-            simples: &[EntradaSilver {
-                fonte: "ibge",
-                recurso: "municipios",
-                nome_tabela: "ibge_municipios",
-            }],
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "estados",
+                    nome_tabela: "ibge_estados",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-municipios",
+                    recurso: "2026-10/municipios",
+                    nome_tabela: "cnpj_municipios",
+                },
+            ],
             particionadas: &[EntradaSilverParticionada {
                 fonte: "ibge",
                 prefixo_recurso: "populacao-municipios",
