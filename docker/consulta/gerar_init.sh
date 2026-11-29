@@ -1,6 +1,6 @@
 #!/bin/sh
 # Imprime o init SQL do DuckDB (extensões, limites, segredo S3 do versitygw e as views do
-# bronze) em stdout. Usado pelo entrypoint e pelo "Recarregar" do console web.
+# bronze/silver/gold) em stdout. Usado pelo entrypoint e pelo "Recarregar" do console web.
 set -eu
 
 cat <<SQL

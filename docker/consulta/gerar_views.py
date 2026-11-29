@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Gera views Bronze e Silver para o DuckDB a partir dos ponteiros vigentes.
+"""Gera views Bronze, Silver e Gold para o DuckDB a partir dos ponteiros vigentes.
 
 Para cada tabela lógica (``fonte`` + ``recurso`` sem as partições), junta os
 Parquet da **versão vigente** de todas as partições e emite uma view
-``bronze_<fonte>_<recurso>`` e ``silver_<fonte>_<recurso>``. Ler o ponteiro (``_ultima_versao.json``) e o
+``bronze_<fonte>_<recurso>``, ``silver_<fonte>_<recurso>`` e ``gold_<fonte>_<recurso>``. Ler o ponteiro (``_ultima_versao.json``) e o
 manifesto garante que o histórico (execuções antigas) não seja contado em dobro.
 
 As colunas de partição (ex.: ``ano``) e de procedência (``data_ingestao``,
@@ -22,6 +22,7 @@ from pathlib import Path
 
 BRONZE = Path(os.environ.get("TODEOLHO_BRONZE_DIR", "/dados/bronze"))
 SILVER = Path(os.environ.get("TODEOLHO_SILVER_DIR", "/dados/silver"))
+GOLD = Path(os.environ.get("TODEOLHO_GOLD_DIR", "/dados/gold"))
 
 # Chaves candidatas declaradas na matriz Silver. A consulta mede duplicatas,
 # mas nunca elimina linhas. Chaves ausentes ficam explicitamente sem validação.
@@ -282,7 +283,8 @@ def main() -> int:
     metricas_silver: dict[str, list[dict | None]] = {}
     tabelas_bronze = coletar(BRONZE, "bronze", catalogo)
     tabelas_silver = coletar(SILVER, "silver", catalogo, metricas_silver)
-    tabelas = tabelas_bronze | tabelas_silver
+    tabelas_gold = coletar(GOLD, "gold", catalogo)
+    tabelas = tabelas_bronze | tabelas_silver | tabelas_gold
     for nome_view, metadados in list(catalogo.items()):
         if metadados["camada"] != "silver" or nome_view not in tabelas_silver:
             continue

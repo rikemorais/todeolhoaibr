@@ -21,6 +21,7 @@ pub mod decodificador;
 pub mod escritor;
 pub mod executor_sql;
 pub mod fontes;
+pub mod gold;
 pub mod linhagem;
 pub mod silver;
 pub mod snapshot_bronze;
@@ -35,6 +36,8 @@ pub use fontes::{
     DecodificadorEmendasSiga, DecodificadorIbgeAgregados, DecodificadorJson,
     DecodificadorMapaEmpresas, DecodificadorSenadoProcessosDetalhes, DecodificadorZipCsv,
 };
+pub use gold::TarefaDeGoldSql;
+pub use gold::executor::TabelaSilver;
 pub use linhagem::{LeitorDeParteBronze, LoteBronze, OrigemParteBronze, ReferenciaLinhaBronze};
 pub use silver::TarefaDeSilverIpeadata;
 pub use silver::TarefaDeSilverSql;
