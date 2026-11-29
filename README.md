@@ -18,8 +18,9 @@ para consultar quando estiver diante de assuntos da sociedade.
 | --- | --- |
 | Ingestão para a camada Raw | Disponível |
 | Painel de acompanhamento das execuções | Disponível |
-| Bronze | Disponível para as fontes do catálogo |
-| Silver | Contratos e operação por família; consulte [cobertura](docs/refino/silver.md) e o [runbook de operação](docs/refino/operacao-silver.md) |
+| Bronze | Disponível — 125 views para todas as fontes do catálogo |
+| Silver | Disponível — 132 views cobrindo todas as fontes bronze; consulte [cobertura](docs/refino/silver.md) e o [runbook de operação](docs/refino/operacao-silver.md) |
+| Gold | Em implementação — infraestrutura pronta, contratos de agregação por município+ano em andamento ([ADR 0022](docs/adr/0022-contrato-da-camada-gold.md)) |
 | Apresentação | A definir |
 
 ### Fontes de dados
@@ -112,6 +113,8 @@ Para prestação de contas do TSE, `docker compose run --rm refino refinar silve
 Também há contratos Silver para `undp`, `world-bank`, `ana`, `b3`, remuneração estadual de MG/GO, folhas municipais do TCE-CE e benefícios/servidores ativos da Transparência. Execute qualquer família com `docker compose run --rm refino refinar silver NOME`; a reconciliação pula recursos cuja versão Bronze e regra já estão publicadas. Os contratos de remuneração e Transparência ainda preservam o schema Bronze sem afirmar uma chave de negócio. Consulte o [runbook Silver](docs/refino/operacao-silver.md) para reprocessar, validar e recuperar uma publicação.
 
 Emendas têm contratos Silver independentes para CGU, Tesouro, Transferegov e SIGA Brasil. Para SIGA: `docker compose run --rm --build ingestao executar emendas-siga-brasil --sim`, `docker compose run --rm refino refinar bronze emendas-siga-brasil` e `docker compose run --rm refino refinar silver emendas-siga-brasil`. O filtro `ano` usa o ano da emenda e `uf` a UF da origem; CPF/CNPJ não é publicado na Silver. Veja [fontes de emendas](docs/fontes/emendas.md) para comandos e limites de relacionamento.
+
+A camada **Gold** agrega e cruza dados da Silver por `município + ano` ([ADR 0022](docs/adr/0022-contrato-da-camada-gold.md)). Para gerar Gold manualmente, rode `docker compose run --rm refino refinar gold --todas`. Os contratos Gold estão em implementação; o bucket `gold` é criado automaticamente na primeira execução. As views Gold aparecem no console de consulta (`localhost:4213`) ao lado das Bronze e Silver.
 
 > **Desenvolvimento local:** o `docker-compose.override.yml` não versionado seleciona o perfil Rust `dev`, com compilação incremental. O Dockerfile usa cache persistente do BuildKit para dependências e artefatos do Cargo. A primeira compilação ainda compila todas as dependências; a meta de até 30 segundos se aplica aos builds incrementais e depende do tamanho da mudança e dos recursos disponíveis. Após editar código ou fazer `git pull`, use `docker compose run --rm --build ingestao`; sem mudanças, rode `docker compose run --rm ingestao` para reutilizar a imagem existente. O BuildKit vem habilitado por padrão nas versões atuais do Docker.
 
@@ -215,7 +218,7 @@ ao serviço `ingestao`.
 Abra **<http://localhost:8080>**. O painel mostra as 50 execuções mais recentes e, em cada uma, a DAG de cada fonte,
 com o estado, o volume, a duração e o erro de cada tarefa. A página se atualiza sozinha e acompanha a execução em andamento.
 
-O selo da camada identifica o estágio da execução: **Raw** aparece em cinza, **Bronze** em marrom médio; os selos de **Silver**, **Gold** e **Diamond** já têm, respectivamente, azul, amarelo sol e roxo definidos para quando essas camadas forem implementadas.
+O selo da camada identifica o estágio da execução: **Raw** aparece em cinza, **Bronze** em marrom médio, **Silver** em azul e **Gold** em amarelo sol. O selo de **Diamond** já tem roxo definido para quando essa camada for implementada.
 
 ![Painel do Tô De Olho Aí: para cada execução, a DAG de cada fonte montada pelo Dagron, com estado, volume e duração por tarefa.](docs/img/painel-execucoes.png)
 
@@ -231,7 +234,7 @@ exponha na internet.
 
 ### Acessando os dados
 
-O armazenamento é o **[versitygw](https://github.com/versity/versitygw)**, um gateway S3 que roda localmente no Docker ([ADR 0005](docs/adr/0005-armazenamento-s3-com-versitygw.md)). É nele que os dados vivem, hoje nos buckets `raw` e `bronze` e, no futuro, nas camadas `silver`, `gold` e `diamond` (ver [Camadas de dados](#camadas-de-dados)).
+O armazenamento é o **[versitygw](https://github.com/versity/versitygw)**, um gateway S3 que roda localmente no Docker ([ADR 0005](docs/adr/0005-armazenamento-s3-com-versitygw.md)). É nele que os dados vivem, nos buckets `raw`, `bronze`, `silver` e `gold` (ver [Camadas de dados](#camadas-de-dados)).
 
 A forma mais simples de ver os arquivos é o **navegador de arquivos do versitygw**, em **<http://localhost:7071>**. Entre com a chave de acesso e a chave secreta
 do `.env` (`TODEOLHO_S3_CHAVE_DE_ACESSO` e `TODEOLHO_S3_CHAVE_SECRETA`) e abra o bucket `raw` em **Explorer**. Use `localhost`: o
@@ -255,9 +258,9 @@ Também é possível usar um cliente S3 em `http://localhost:7070`. A região e 
 `TODEOLHO_S3_REGIAO`, `TODEOLHO_S3_CHAVE_DE_ACESSO` e `TODEOLHO_S3_CHAVE_SECRETA`, descritas em
 [`.env.example`](.env.example).
 
-### Consultando o bronze com DuckDB
+### Consultando com DuckDB
 
-As tabelas em Parquet do `bronze` são consultadas com SQL pelo **[DuckDB](https://duckdb.org/)** — uma "Athena local" que lê o Parquet **no lugar**, sem mover os dados ([ADR 0018](docs/adr/0018-motor-de-consulta-duckdb.md)). O serviço `consulta` sobe somente-leitura e já cria uma view por tabela (`bronze_<fonte>_<recurso>`, ex.: `bronze_camara_despesas`), com `ano`, `data_ingestao` e `execucao` vindos do caminho.
+As tabelas em Parquet de todas as camadas são consultadas com SQL pelo **[DuckDB](https://duckdb.org/)** — uma "Athena local" que lê o Parquet **no lugar**, sem mover os dados ([ADR 0018](docs/adr/0018-motor-de-consulta-duckdb.md)). O serviço `consulta` sobe somente-leitura e cria uma view por tabela de cada camada: `bronze_<fonte>_<recurso>`, `silver_<fonte>_<recurso>` e `gold_<fonte>_<recurso>`, com `ano`, `data_ingestao` e `execucao` vindos do caminho quando aplicável.
 
 ```bash
 # Console SQL web (editor + catálogo recolhível de tabelas), self-hosted, em http://localhost:4213
@@ -278,7 +281,7 @@ SELECT count(*) FROM read_parquet('s3://bronze/camara/despesas/ano=2024/**/*.par
 
 > O **console web** (`localhost:4213`) é nosso, self-hosted: não depende de serviço externo e as queries rodam 100% locais. A DuckDB Local UI oficial (`docker compose run --rm --service-ports consulta ui`) existe, mas depende da nuvem MotherDuck e costuma falhar na inicialização ([issue #167](https://github.com/rikemorais/todeolhoaibr/issues/167)); prefira o console web ou o `consulta sql`.
 
-No console web, o catálogo organiza as views por camada e fonte. Além das views Bronze e Silver vigentes, a camada `Qualidade` lista um perfil para cada tabela Silver atual. Abrir `qualidade_silver_<fonte>_<recurso>` calcula linhas, nulos por coluna, linhagem incompleta e, quando a matriz declara chave candidata, chaves incompletas e linhas excedentes por duplicidade. O perfil também mostra contagens de entrada, saída, rejeições e conversões opcionais dos manifestos vigentes; métricas de manifestos antigos aparecem como nulas até o reprocessamento. Essa consulta lê a tabela selecionada; em tabelas grandes pode levar mais tempo. Métricas de chave não configurada aparecem como nulas, sem inferir uma chave.
+No console web, o catálogo organiza as views por camada e fonte. Além das views Bronze, Silver e Gold vigentes, a camada `Qualidade` lista um perfil para cada tabela Silver atual. Abrir `qualidade_silver_<fonte>_<recurso>` calcula linhas, nulos por coluna, linhagem incompleta e, quando a matriz declara chave candidata, chaves incompletas e linhas excedentes por duplicidade. O perfil também mostra contagens de entrada, saída, rejeições e conversões opcionais dos manifestos vigentes; métricas de manifestos antigos aparecem como nulas até o reprocessamento. Essa consulta lê a tabela selecionada; em tabelas grandes pode levar mais tempo. Métricas de chave não configurada aparecem como nulas, sem inferir uma chave.
 
 ### Encerrando
 
@@ -316,21 +319,21 @@ O manifesto é gravado por último, então um prefixo sem ele é de uma ingestã
 
 ### Camadas de dados
 
-Os dados ficam no versitygw organizados em **medalhão**: cada camada é um bucket, e cada estágio lê a anterior e escreve a próxima, sem nunca reescrever a montante ([ADR 0014](docs/adr/0014-raw-opaca-e-refino-em-estagio-separado.md) e [ADR 0015](docs/adr/0015-arquitetura-de-dados-em-medalhao.md)). Raw e Bronze atendem o catálogo de ingestão/refino; Silver já materializa séries BCB/SGS, agregados IBGE e parlamentares do Senado com contratos iniciais, enquanto as demais fontes seguem em implementação.
+Os dados ficam no versitygw organizados em **medalhão**: cada camada é um bucket, e cada estágio lê a anterior e escreve a próxima, sem nunca reescrever a montante ([ADR 0014](docs/adr/0014-raw-opaca-e-refino-em-estagio-separado.md) e [ADR 0015](docs/adr/0015-arquitetura-de-dados-em-medalhao.md)).
 
 ![Camadas de dados raw, bronze, silver, gold e diamond no versitygw](docs/img/camadas-dados.svg)
 
-- **`raw`** — bytes fiéis da origem, imutável (existe hoje).
-- **`bronze`** — decodificado e estruturado (descompactado, UTF-8), 1:1 com a origem (existe hoje; consultável com DuckDB, ver [Consultando o bronze com DuckDB](#consultando-o-bronze-com-duckdb)).
-- **`silver`** — contratos tipados e conformados por tabela; as séries BCB e os agregados IBGE são as primeiras fontes materializadas. As demais fontes ainda estão em implementação.
-- **`gold`** — agregado e modelado para análise e consumo (os cruzamentos).
-- **`diamond`** — produtos finais curados (índices, datasets de correlação, *features*).
+- **`raw`** — bytes fiéis da origem, imutável.
+- **`bronze`** — decodificado e estruturado (descompactado, UTF-8), 1:1 com a origem (consultável com DuckDB, ver [Consultando o bronze com DuckDB](#consultando-o-bronze-com-duckdb)).
+- **`silver`** — contratos tipados e conformados por tabela; 132 views cobrindo todas as 125 fontes bronze. Veja o [contrato e a cobertura Silver](docs/refino/silver.md).
+- **`gold`** — agregado e modelado para análise e consumo: cruzamentos por `município + ano`, indicadores derivados ([ADR 0022](docs/adr/0022-contrato-da-camada-gold.md)). Em implementação.
+- **`diamond`** — produtos finais curados (índices, datasets de correlação, *features*). Planejada.
 
 ```text
 crates/
   nucleo/          Contratos, DAG (Dagron), executor e contrato da camada Raw
   fontes/          As APIs públicas e o catálogo
-  refino/          Decodifica a Raw para o medalhão (bronze em Parquet)
+  refino/          Decodifica a Raw para o medalhão (bronze, silver e gold em Parquet)
   infraestrutura/  Implementações de S3 e HTTP
   painel/          Painel web das execuções
   cli/             Comandos e composição da aplicação
