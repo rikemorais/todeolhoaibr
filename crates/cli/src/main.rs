@@ -3332,6 +3332,89 @@ async fn refinar_gold(
                 },
             ],
         },
+        // --- Fase 3: Fiscal e orçamentário ---
+        ContratoGold {
+            fonte: "siconfi",
+            recurso: "por-municipio",
+            regra: "gold-siconfi-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/siconfi_por_municipio.sql"),
+            simples: &[EntradaSilver {
+                fonte: "siconfi-entes",
+                recurso: "entes",
+                nome_tabela: "siconfi_entes",
+            }],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "siconfi-dca",
+                    prefixo_recurso: "dca",
+                    nome_tabela: "siconfi_dca",
+                },
+                EntradaSilverParticionada {
+                    fonte: "siconfi-rreo",
+                    prefixo_recurso: "rreo",
+                    nome_tabela: "siconfi_rreo",
+                },
+                EntradaSilverParticionada {
+                    fonte: "siconfi-rgf",
+                    prefixo_recurso: "rgf",
+                    nome_tabela: "siconfi_rgf",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "emendas",
+            recurso: "por-municipio",
+            regra: "gold-emendas-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/emendas_por_municipio.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "emendas-siga-brasil",
+                    recurso: "favorecidos-pagamento",
+                    nome_tabela: "emendas_siga_brasil",
+                },
+                EntradaSilver {
+                    fonte: "emendas-tesouro",
+                    recurso: "repasses/tesouro",
+                    nome_tabela: "emendas_tesouro",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "emendas-transferegov",
+                prefixo_recurso: "transferegov",
+                nome_tabela: "emendas_transferegov",
+            }],
+        },
+        ContratoGold {
+            fonte: "transparencia",
+            recurso: "por-municipio",
+            regra: "gold-transparencia-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/transparencia_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "transparencia-beneficios",
+                    prefixo_recurso: "beneficios",
+                    nome_tabela: "transparencia_beneficios",
+                },
+                EntradaSilverParticionada {
+                    fonte: "transparencia-servidores-ativos",
+                    prefixo_recurso: "servidores-ativos",
+                    nome_tabela: "transparencia_servidores_ativos",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "remuneracao",
+            recurso: "por-municipio",
+            regra: "gold-remuneracao-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/remuneracao_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "remuneracao-municipal-tce-ce",
+                prefixo_recurso: "folhas-pagamentos",
+                nome_tabela: "tce_ce_folhas_pagamentos",
+            }],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
