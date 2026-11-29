@@ -3413,6 +3413,138 @@ async fn refinar_gold(
                 nome_tabela: "tce_ce_folhas_pagamentos",
             }],
         },
+        // --- Fase 4: Socioeconômico ---
+        ContratoGold {
+            fonte: "ibge",
+            recurso: "por-municipio",
+            regra: "gold-ibge-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/ibge_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "ibge",
+                    prefixo_recurso: "pib-municipios",
+                    nome_tabela: "ibge_pib_municipios",
+                },
+                EntradaSilverParticionada {
+                    fonte: "ibge",
+                    prefixo_recurso: "populacao-municipios",
+                    nome_tabela: "ibge_populacao_municipios",
+                },
+                EntradaSilverParticionada {
+                    fonte: "ibge",
+                    prefixo_recurso: "renda-per-capita",
+                    nome_tabela: "ibge_renda_per_capita",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "desenvolvimento",
+            recurso: "por-municipio",
+            regra: "gold-desenvolvimento-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/desenvolvimento_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "ipeadata",
+                prefixo_recurso: "series",
+                nome_tabela: "ipeadata_series",
+            }],
+        },
+        ContratoGold {
+            fonte: "saneamento",
+            recurso: "por-municipio",
+            regra: "gold-saneamento-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/saneamento_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "snis-agua",
+                    prefixo_recurso: "agua",
+                    nome_tabela: "snis_agua",
+                },
+                EntradaSilverParticionada {
+                    fonte: "snis-esgoto",
+                    prefixo_recurso: "esgoto",
+                    nome_tabela: "snis_esgoto",
+                },
+                EntradaSilverParticionada {
+                    fonte: "snis-residuos",
+                    prefixo_recurso: "residuos",
+                    nome_tabela: "snis_residuos",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "ibge",
+            recurso: "macro",
+            regra: "gold-ibge-macro-v1",
+            sql: include_str!("../../refino/sql/gold/ibge_macro.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "ipca",
+                    nome_tabela: "ibge_ipca",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "inpc",
+                    nome_tabela: "ibge_inpc",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "pib-trimestral",
+                    nome_tabela: "ibge_pib_trimestral",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "pnad-desocupacao",
+                    nome_tabela: "ibge_pnad_desocupacao",
+                },
+            ],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "demografia-empresas",
+            recurso: "por-uf",
+            regra: "gold-demografia-empresas-por-uf-v1",
+            sql: include_str!("../../refino/sql/gold/demografia_empresas_por_uf.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge-demografia-empresas",
+                    recurso: "demografia-empresas/natalidade-mortalidade-uf",
+                    nome_tabela: "demog_natalidade_mortalidade_uf",
+                },
+                EntradaSilver {
+                    fonte: "ibge-demografia-empresas",
+                    recurso: "demografia-empresas/sobrevivencia-uf",
+                    nome_tabela: "demog_sobrevivencia_uf",
+                },
+            ],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "agro",
+            recurso: "por-municipio",
+            regra: "gold-agro-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/agro_por_municipio.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "incra-assentamentos",
+                    recurso: "assentamentos-csv/projetos",
+                    nome_tabela: "incra_assentamentos",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "mapa_empresas",
+                prefixo_recurso: "movimentacao",
+                nome_tabela: "mapa_empresas",
+            }],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
