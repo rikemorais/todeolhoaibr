@@ -3222,6 +3222,116 @@ async fn refinar_gold(
             }],
             particionadas: &[],
         },
+        // --- Fase 2: CNPJ unificado ---
+        ContratoGold {
+            fonte: "cnpj",
+            recurso: "empresas",
+            regra: "gold-cnpj-empresas-v1",
+            sql: include_str!("../../refino/sql/gold/cnpj_empresas.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "cnpj-naturezas",
+                    recurso: "2026-10/naturezas",
+                    nome_tabela: "cnpj_naturezas",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-qualificacoes",
+                    recurso: "2026-10/qualificacoes",
+                    nome_tabela: "cnpj_qualificacoes",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "cnpj-empresas",
+                prefixo_recurso: "2026-10/empresas",
+                nome_tabela: "cnpj_empresas",
+            }],
+        },
+        ContratoGold {
+            fonte: "cnpj",
+            recurso: "estabelecimentos",
+            regra: "gold-cnpj-estabelecimentos-v1",
+            sql: include_str!("../../refino/sql/gold/cnpj_estabelecimentos.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "cnpj-cnaes",
+                    recurso: "2026-10/cnaes",
+                    nome_tabela: "cnpj_cnaes",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-municipios",
+                    recurso: "2026-10/municipios",
+                    nome_tabela: "cnpj_municipios",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "cnpj-estabelecimentos",
+                prefixo_recurso: "2026-10/estabelecimentos",
+                nome_tabela: "cnpj_estabelecimentos",
+            }],
+        },
+        ContratoGold {
+            fonte: "cnpj",
+            recurso: "socios",
+            regra: "gold-cnpj-socios-v1",
+            sql: include_str!("../../refino/sql/gold/cnpj_socios.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "cnpj-qualificacoes",
+                    recurso: "2026-10/qualificacoes",
+                    nome_tabela: "cnpj_qualificacoes",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-paises",
+                    recurso: "2026-10/paises",
+                    nome_tabela: "cnpj_paises",
+                },
+            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "cnpj-socios",
+                prefixo_recurso: "2026-10/socios",
+                nome_tabela: "cnpj_socios",
+            }],
+        },
+        ContratoGold {
+            fonte: "cnpj",
+            recurso: "por-municipio",
+            regra: "gold-cnpj-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/cnpj_por_municipio.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "cnpj-municipios",
+                    recurso: "2026-10/municipios",
+                    nome_tabela: "cnpj_municipios",
+                },
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+                EntradaSilver {
+                    fonte: "cnpj-simples",
+                    recurso: "2026-10/simples",
+                    nome_tabela: "cnpj_simples",
+                },
+            ],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "cnpj-empresas",
+                    prefixo_recurso: "2026-10/empresas",
+                    nome_tabela: "cnpj_empresas",
+                },
+                EntradaSilverParticionada {
+                    fonte: "cnpj-estabelecimentos",
+                    prefixo_recurso: "2026-10/estabelecimentos",
+                    nome_tabela: "cnpj_estabelecimentos",
+                },
+            ],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
