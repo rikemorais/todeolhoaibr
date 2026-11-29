@@ -58,7 +58,7 @@ SELECT
     dv.divida_consolidada,
     rc.rcl,
     p.despesa_pessoal_pct_rcl,
-    'gold-siconfi-por-municipio-v1' AS _tdoa_gold_regra
+    'gold-siconfi-por-municipio-v2' AS _tdoa_gold_regra
 FROM receita r
 FULL OUTER JOIN despesa d
     ON r.codigo_municipio_ibge = d.codigo_municipio_ibge AND r.ano = d.ano

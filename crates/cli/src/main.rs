@@ -3336,7 +3336,7 @@ async fn refinar_gold(
         ContratoGold {
             fonte: "siconfi",
             recurso: "por-municipio",
-            regra: "gold-siconfi-por-municipio-v1",
+            regra: "gold-siconfi-por-municipio-v2",
             sql: include_str!("../../refino/sql/gold/siconfi_por_municipio.sql"),
             simples: &[EntradaSilver {
                 fonte: "siconfi-entes",
@@ -3387,7 +3387,7 @@ async fn refinar_gold(
         ContratoGold {
             fonte: "transparencia",
             recurso: "por-municipio",
-            regra: "gold-transparencia-por-municipio-v1",
+            regra: "gold-transparencia-por-municipio-v2",
             sql: include_str!("../../refino/sql/gold/transparencia_por_municipio.sql"),
             simples: &[],
             particionadas: &[EntradaSilverParticionada {
@@ -3399,7 +3399,7 @@ async fn refinar_gold(
         ContratoGold {
             fonte: "remuneracao",
             recurso: "por-municipio",
-            regra: "gold-remuneracao-por-municipio-v1",
+            regra: "gold-remuneracao-por-municipio-v2",
             sql: include_str!("../../refino/sql/gold/remuneracao_por_municipio.sql"),
             simples: &[],
             particionadas: &[EntradaSilverParticionada {
