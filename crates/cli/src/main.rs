@@ -3510,7 +3510,9 @@ async fn refinar_gold(
                 }),
                 duracao: Duration::ZERO,
             };
-            registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
+            registrador
+                .tarefa_finalizada(&nome_tarefa, &resultado)
+                .await;
             continue;
         }
 
@@ -3561,7 +3563,9 @@ async fn refinar_gold(
                     }),
                     duracao,
                 };
-                registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
+                registrador
+                    .tarefa_finalizada(&nome_tarefa, &resultado)
+                    .await;
             }
             Err(erro) => {
                 let duracao = inicio.elapsed();
@@ -3575,7 +3579,9 @@ async fn refinar_gold(
                     estado: EstadoDaTarefa::Falhou(msg),
                     duracao,
                 };
-                registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
+                registrador
+                    .tarefa_finalizada(&nome_tarefa, &resultado)
+                    .await;
             }
         }
     }
