@@ -415,7 +415,7 @@ mod testes {
         let mut arm = fixture_simples();
         let instante = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
         let parquet = b"FAKE_PARQUET_DATA".to_vec();
-        for ano in [2024] {
+        for ano in [2024, 2025] {
             let parte_chave =
                 format!("ibge/populacao-municipios/ano={ano}/exec=x/parte-00001.parquet");
             let manifesto_chave =
