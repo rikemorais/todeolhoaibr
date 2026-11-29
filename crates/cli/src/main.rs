@@ -3390,18 +3390,11 @@ async fn refinar_gold(
             regra: "gold-transparencia-por-municipio-v1",
             sql: include_str!("../../refino/sql/gold/transparencia_por_municipio.sql"),
             simples: &[],
-            particionadas: &[
-                EntradaSilverParticionada {
-                    fonte: "transparencia-beneficios",
-                    prefixo_recurso: "beneficios",
-                    nome_tabela: "transparencia_beneficios",
-                },
-                EntradaSilverParticionada {
-                    fonte: "transparencia-servidores-ativos",
-                    prefixo_recurso: "servidores-ativos",
-                    nome_tabela: "transparencia_servidores_ativos",
-                },
-            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "transparencia-beneficios",
+                prefixo_recurso: "beneficios",
+                nome_tabela: "transparencia_beneficios",
+            }],
         },
         ContratoGold {
             fonte: "remuneracao",
@@ -3440,7 +3433,7 @@ async fn refinar_gold(
                 })
             });
 
-        let tarefa = TarefaDeGoldSql::nova(
+        let mut tarefa = TarefaDeGoldSql::nova(
             silver_ref,
             contrato.fonte,
             contrato.recurso,
@@ -3448,6 +3441,13 @@ async fn refinar_gold(
             contrato.sql,
             resolvedor,
         );
+        if contrato.fonte == "cnpj" && contrato.recurso == "por-municipio" {
+            tarefa = tarefa.com_executor(ConfiguracaoExecutorSql {
+                limite_memoria_bytes: 4096 * 1024 * 1024,
+                limite_spill_bytes: 8 * 1024 * 1024 * 1024,
+                ..ConfiguracaoExecutorSql::default()
+            });
+        }
 
         if !tarefa.pendente(gold.as_ref()).await? {
             println!("  gold_{}_{}:  em dia", contrato.fonte, contrato.recurso);

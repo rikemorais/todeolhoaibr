@@ -3,50 +3,50 @@
 WITH receita AS (
     SELECT
         CAST(cod_ibge AS INT) AS codigo_municipio_ibge,
-        CAST(an_exercicio AS SMALLINT) AS ano,
+        CAST(exercicio AS SMALLINT) AS ano,
         SUM(TRY_CAST(valor AS DECIMAL(20, 2))) AS receita_total
     FROM siconfi_dca
     WHERE coluna LIKE '%Receitas Realizadas%'
       AND conta LIKE 'Receita%'
-    GROUP BY cod_ibge, an_exercicio
+    GROUP BY cod_ibge, exercicio
 ),
 despesa AS (
     SELECT
         CAST(cod_ibge AS INT) AS codigo_municipio_ibge,
-        CAST(an_exercicio AS SMALLINT) AS ano,
+        CAST(exercicio AS SMALLINT) AS ano,
         SUM(TRY_CAST(valor AS DECIMAL(20, 2))) AS despesa_total
     FROM siconfi_dca
     WHERE coluna LIKE '%Despesas Empenhadas%'
       AND conta LIKE 'Despesa%'
-    GROUP BY cod_ibge, an_exercicio
+    GROUP BY cod_ibge, exercicio
 ),
 divida AS (
     SELECT
         CAST(cod_ibge AS INT) AS codigo_municipio_ibge,
-        CAST(an_exercicio AS SMALLINT) AS ano,
+        CAST(exercicio AS SMALLINT) AS ano,
         SUM(TRY_CAST(valor AS DECIMAL(20, 2))) AS divida_consolidada
     FROM siconfi_dca
     WHERE conta LIKE '%Dívida Consolidada%'
-    GROUP BY cod_ibge, an_exercicio
+    GROUP BY cod_ibge, exercicio
 ),
 rcl AS (
     SELECT
         CAST(cod_ibge AS INT) AS codigo_municipio_ibge,
-        CAST(an_exercicio AS SMALLINT) AS ano,
+        CAST(exercicio AS SMALLINT) AS ano,
         SUM(TRY_CAST(valor AS DECIMAL(20, 2))) AS rcl
     FROM siconfi_rreo
     WHERE conta LIKE '%Receita Corrente Líquida%'
-    GROUP BY cod_ibge, an_exercicio
+    GROUP BY cod_ibge, exercicio
 ),
 pessoal AS (
     SELECT
         CAST(cod_ibge AS INT) AS codigo_municipio_ibge,
-        CAST(an_exercicio AS SMALLINT) AS ano,
+        CAST(exercicio AS SMALLINT) AS ano,
         MAX(TRY_CAST(valor AS DOUBLE)) AS despesa_pessoal_pct_rcl
     FROM siconfi_rgf
     WHERE conta LIKE '%Despesa Total com Pessoal%'
       AND coluna LIKE '%sobre a RCL%'
-    GROUP BY cod_ibge, an_exercicio
+    GROUP BY cod_ibge, exercicio
 )
 SELECT
     COALESCE(r.codigo_municipio_ibge, d.codigo_municipio_ibge,
