@@ -63,22 +63,13 @@ pub async fn executar_sql_gold(
                 )
                 .await?;
         } else {
-            let selects: Vec<String> = tabela
-                .arquivos
-                .iter()
-                .map(|f| {
-                    format!(
-                        "SELECT * FROM read_parquet('{}', union_by_name = true)",
-                        f.replace('\'', "''")
-                    )
-                })
-                .collect();
-            let union_sql = format!(
-                "CREATE OR REPLACE VIEW \"{}\" AS {}",
-                tabela.nome.replace('"', "\"\""),
-                selects.join(" UNION ALL ")
-            );
-            contexto.sql(&union_sql).await?;
+            let dir = Path::new(&tabela.arquivos[0])
+                .parent()
+                .map(|p| format!("{}/", p.display()))
+                .unwrap_or_else(|| tabela.arquivos[0].clone());
+            contexto
+                .register_parquet(&tabela.nome, &dir, ParquetReadOptions::default())
+                .await?;
         }
     }
 

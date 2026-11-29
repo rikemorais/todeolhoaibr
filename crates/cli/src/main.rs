@@ -3436,11 +3436,7 @@ async fn refinar_gold(
                             detalhe: format!("falha ao criar diretório temporário: {e}"),
                         }
                     })?;
-                    let resultado =
-                        resolver_tabelas_silver_misto(silver_arm, simples, particionadas, &dir)
-                            .await;
-                    let _ = std::fs::remove_dir_all(&dir);
-                    resultado
+                    resolver_tabelas_silver_misto(silver_arm, simples, particionadas, &dir).await
                 })
             });
 
