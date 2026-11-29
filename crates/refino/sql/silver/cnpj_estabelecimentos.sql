@@ -82,4 +82,3 @@ WHERE tdoa_assert_true_named(cnpj_basico IS NOT NULL, 'cnpj_basico_obrigatorio')
   AND tdoa_assert_true_named(cnpj_ordem IS NOT NULL, 'cnpj_ordem_obrigatoria')
   AND tdoa_assert_true_named(cnpj_dv IS NOT NULL, 'cnpj_dv_obrigatorio')
   AND tdoa_assert_true_named(situacao_cadastral IS NOT NULL, 'situacao_cadastral_obrigatoria')
-ORDER BY _tdoa_origem_manifesto, _tdoa_origem_parte, _tdoa_origem_ordinal

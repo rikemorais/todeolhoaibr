@@ -21,4 +21,3 @@ FROM bronze
 WHERE tdoa_assert_true_named(
         NULLIF(TRIM(cnpj_basico), '') IS NOT NULL,
         'cnpj_basico_obrigatorio')
-ORDER BY _tdoa_origem_manifesto, _tdoa_origem_parte, _tdoa_origem_ordinal

@@ -1,4 +1,4 @@
--- Contrato cnpj.empresas.v2.
+-- Contrato cnpj.empresas.v3.
 -- Tipa colunas do cadastro de empresas da Receita Federal (Bronze all-string).
 SELECT
     NULLIF(TRIM(cnpj_basico), '')           AS cnpj_basico,
@@ -18,4 +18,3 @@ FROM bronze
 WHERE tdoa_assert_true_named(
         NULLIF(TRIM(cnpj_basico), '') IS NOT NULL,
         'cnpj_basico_obrigatorio')
-ORDER BY _tdoa_origem_manifesto, _tdoa_origem_parte, _tdoa_origem_ordinal
