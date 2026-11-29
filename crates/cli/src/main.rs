@@ -24,11 +24,12 @@ use todeolho_nucleo::{
     RegistroDeExecucao, RelatorioDaExecucao, RespostaDeDespacho, Tarefa, TarefaPlanejada,
 };
 use todeolho_refino::{
-    ConfiguracaoExecutorSql, FiltrosSqlEmendas, FonteDeRefino, SQL_CNPJ_CNAES, SQL_CNPJ_EMPRESAS,
-    SQL_CNPJ_ESTABELECIMENTOS, SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS,
-    SQL_CNPJ_NATUREZAS, SQL_CNPJ_PAISES, SQL_CNPJ_QUALIFICACOES, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS,
-    SQL_EMENDAS_CGU, SQL_EMENDAS_SIGA_BRASIL, SQL_EMENDAS_TESOURO, SQL_EMENDAS_TRANSFEREGOV,
-    SnapshotBronze, TarefaDeBronze, TarefaDeSilverBcb, TarefaDeSilverCamaraDeputados,
+    ConfiguracaoExecutorSql, EntradaSilver, EntradaSilverParticionada, FiltrosSqlEmendas,
+    FonteDeRefino, SQL_CNPJ_CNAES, SQL_CNPJ_EMPRESAS, SQL_CNPJ_ESTABELECIMENTOS,
+    SQL_CNPJ_EVENTOS_EMPRESAS, SQL_CNPJ_MOTIVOS, SQL_CNPJ_MUNICIPIOS, SQL_CNPJ_NATUREZAS,
+    SQL_CNPJ_PAISES, SQL_CNPJ_QUALIFICACOES, SQL_CNPJ_SIMPLES, SQL_CNPJ_SOCIOS, SQL_EMENDAS_CGU,
+    SQL_EMENDAS_SIGA_BRASIL, SQL_EMENDAS_TESOURO, SQL_EMENDAS_TRANSFEREGOV, SnapshotBronze,
+    TarefaDeBronze, TarefaDeGoldSql, TarefaDeSilverBcb, TarefaDeSilverCamaraDeputados,
     TarefaDeSilverCamaraDespesas, TarefaDeSilverCamaraLegislaturas, TarefaDeSilverCamaraPartidos,
     TarefaDeSilverCamaraTramitacoes, TarefaDeSilverCamaraVotacoes, TarefaDeSilverCnpjEventos,
     TarefaDeSilverIbge, TarefaDeSilverIbgeLocalidades, TarefaDeSilverIbgeRendaPerCapita,
@@ -49,8 +50,7 @@ use todeolho_refino::{
     TarefaDeSilverTseReceitasDoadorOriginario2018, TarefaDeSilverTseReceitasDoadorOriginario2020,
     TarefaDeSilverTseReceitasDoadorOriginario2022, TarefaDeSilverTseReceitasPartidos2014,
     TarefaDeSilverTseReceitasPartidos2016, TarefaDeSilverTseVotacaoSecao, TipoLocalidadeIbge,
-    EntradaSilver, EntradaSilverParticionada, TarefaDeGoldSql, catalogo_refino,
-    esquema_cnpj_eventos, resolver_tabelas_silver_misto,
+    catalogo_refino, esquema_cnpj_eventos, resolver_tabelas_silver_misto,
 };
 use tracing_subscriber::EnvFilter;
 use uuid::Uuid;
@@ -3111,51 +3111,103 @@ async fn refinar_gold(
 
     static CONTRATOS: &[ContratoGold] = &[
         ContratoGold {
-            fonte: "dim", recurso: "regioes", regra: "gold-dim-regioes-v1",
+            fonte: "dim",
+            recurso: "regioes",
+            regra: "gold-dim-regioes-v1",
             sql: include_str!("../../refino/sql/gold/dim_regioes.sql"),
-            simples: &[EntradaSilver { fonte: "ibge", recurso: "regioes", nome_tabela: "ibge_regioes" }],
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "regioes",
+                nome_tabela: "ibge_regioes",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "estados", regra: "gold-dim-estados-v1",
+            fonte: "dim",
+            recurso: "estados",
+            regra: "gold-dim-estados-v1",
             sql: include_str!("../../refino/sql/gold/dim_estados.sql"),
-            simples: &[EntradaSilver { fonte: "ibge", recurso: "estados", nome_tabela: "ibge_estados" }],
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "estados",
+                nome_tabela: "ibge_estados",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "municipios", regra: "gold-dim-municipios-v1",
+            fonte: "dim",
+            recurso: "municipios",
+            regra: "gold-dim-municipios-v1",
             sql: include_str!("../../refino/sql/gold/dim_municipios.sql"),
-            simples: &[EntradaSilver { fonte: "ibge", recurso: "municipios", nome_tabela: "ibge_municipios" }],
-            particionadas: &[EntradaSilverParticionada { fonte: "ibge", prefixo_recurso: "populacao-municipios", nome_tabela: "ibge_populacao_municipios" }],
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "municipios",
+                nome_tabela: "ibge_municipios",
+            }],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "ibge",
+                prefixo_recurso: "populacao-municipios",
+                nome_tabela: "ibge_populacao_municipios",
+            }],
         },
         ContratoGold {
-            fonte: "dim", recurso: "cnaes", regra: "gold-dim-cnaes-v1",
+            fonte: "dim",
+            recurso: "cnaes",
+            regra: "gold-dim-cnaes-v1",
             sql: include_str!("../../refino/sql/gold/dim_cnaes.sql"),
-            simples: &[EntradaSilver { fonte: "cnpj-cnaes", recurso: "2026-10/cnaes", nome_tabela: "cnpj_cnaes" }],
+            simples: &[EntradaSilver {
+                fonte: "cnpj-cnaes",
+                recurso: "2026-10/cnaes",
+                nome_tabela: "cnpj_cnaes",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "motivos", regra: "gold-dim-motivos-v1",
+            fonte: "dim",
+            recurso: "motivos",
+            regra: "gold-dim-motivos-v1",
             sql: include_str!("../../refino/sql/gold/dim_motivos.sql"),
-            simples: &[EntradaSilver { fonte: "cnpj-motivos", recurso: "2026-10/motivos", nome_tabela: "cnpj_motivos" }],
+            simples: &[EntradaSilver {
+                fonte: "cnpj-motivos",
+                recurso: "2026-10/motivos",
+                nome_tabela: "cnpj_motivos",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "naturezas", regra: "gold-dim-naturezas-v1",
+            fonte: "dim",
+            recurso: "naturezas",
+            regra: "gold-dim-naturezas-v1",
             sql: include_str!("../../refino/sql/gold/dim_naturezas.sql"),
-            simples: &[EntradaSilver { fonte: "cnpj-naturezas", recurso: "2026-10/naturezas", nome_tabela: "cnpj_naturezas" }],
+            simples: &[EntradaSilver {
+                fonte: "cnpj-naturezas",
+                recurso: "2026-10/naturezas",
+                nome_tabela: "cnpj_naturezas",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "paises", regra: "gold-dim-paises-v1",
+            fonte: "dim",
+            recurso: "paises",
+            regra: "gold-dim-paises-v1",
             sql: include_str!("../../refino/sql/gold/dim_paises.sql"),
-            simples: &[EntradaSilver { fonte: "cnpj-paises", recurso: "2026-10/paises", nome_tabela: "cnpj_paises" }],
+            simples: &[EntradaSilver {
+                fonte: "cnpj-paises",
+                recurso: "2026-10/paises",
+                nome_tabela: "cnpj_paises",
+            }],
             particionadas: &[],
         },
         ContratoGold {
-            fonte: "dim", recurso: "qualificacoes", regra: "gold-dim-qualificacoes-v1",
+            fonte: "dim",
+            recurso: "qualificacoes",
+            regra: "gold-dim-qualificacoes-v1",
             sql: include_str!("../../refino/sql/gold/dim_qualificacoes.sql"),
-            simples: &[EntradaSilver { fonte: "cnpj-qualificacoes", recurso: "2026-10/qualificacoes", nome_tabela: "cnpj_qualificacoes" }],
+            simples: &[EntradaSilver {
+                fonte: "cnpj-qualificacoes",
+                recurso: "2026-10/qualificacoes",
+                nome_tabela: "cnpj_qualificacoes",
+            }],
             particionadas: &[],
         },
     ];
@@ -3168,13 +3220,11 @@ async fn refinar_gold(
         let silver_ref = Arc::clone(&silver);
         let simples = contrato.simples;
         let particionadas = contrato.particionadas;
-        let resolvedor: todeolho_refino::gold::tarefa::ResolvedorSilver = Box::new(
-            move |silver_arm| {
+        let resolvedor: todeolho_refino::gold::tarefa::ResolvedorSilver =
+            Box::new(move |silver_arm| {
                 Box::pin(async move {
-                    let dir = std::env::temp_dir().join(format!(
-                        "todeolho-gold-resolve-{}",
-                        uuid::Uuid::new_v4()
-                    ));
+                    let dir = std::env::temp_dir()
+                        .join(format!("todeolho-gold-resolve-{}", uuid::Uuid::new_v4()));
                     std::fs::create_dir_all(&dir).map_err(|e| {
                         todeolho_nucleo::ErroDeIngestao::Manifesto {
                             recurso: "gold".into(),
@@ -3187,8 +3237,7 @@ async fn refinar_gold(
                     let _ = std::fs::remove_dir_all(&dir);
                     resultado
                 })
-            },
-        );
+            });
 
         let tarefa = TarefaDeGoldSql::nova(
             silver_ref,
@@ -3204,7 +3253,10 @@ async fn refinar_gold(
             continue;
         }
 
-        println!("  gold_{}_{}:  processando...", contrato.fonte, contrato.recurso);
+        println!(
+            "  gold_{}_{}:  processando...",
+            contrato.fonte, contrato.recurso
+        );
         let contexto = ContextoDeExecucao {
             armazenamento: Arc::clone(&gold),
             id_execucao: id_execucao.clone(),
@@ -3215,10 +3267,16 @@ async fn refinar_gold(
             progresso: None,
         };
         let resumo = tarefa.executar(&contexto).await.with_context(|| {
-            format!("falha ao executar gold_{}_{}", contrato.fonte, contrato.recurso)
+            format!(
+                "falha ao executar gold_{}_{}",
+                contrato.fonte, contrato.recurso
+            )
         })?;
         if resumo.reaproveitada {
-            println!("  gold_{}_{}:  reaproveitada", contrato.fonte, contrato.recurso);
+            println!(
+                "  gold_{}_{}:  reaproveitada",
+                contrato.fonte, contrato.recurso
+            );
         } else {
             println!(
                 "  gold_{}_{}:  {} parte(s), {} bytes",

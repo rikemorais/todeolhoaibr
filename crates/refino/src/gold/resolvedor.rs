@@ -3,21 +3,29 @@
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
-use todeolho_nucleo::{ArmazenamentoRaw, ErroDeIngestao, LocalizacaoRaw, ManifestoRaw, UltimaVersao};
+use todeolho_nucleo::{
+    ArmazenamentoRaw, ErroDeIngestao, LocalizacaoRaw, ManifestoRaw, UltimaVersao,
+};
 
 use super::executor::TabelaSilver;
 
 /// Entrada silver com um único ponteiro (fonte/recurso exato).
 pub struct EntradaSilver {
+    /// Fonte no bucket silver (ex.: `"ibge"`, `"cnpj-cnaes"`).
     pub fonte: &'static str,
+    /// Recurso exato no bucket silver (ex.: `"municipios"`).
     pub recurso: &'static str,
+    /// Nome com que a tabela ficará visível no SQL Gold.
     pub nome_tabela: &'static str,
 }
 
 /// Entrada silver particionada (vários ponteiros sob um prefixo).
 pub struct EntradaSilverParticionada {
+    /// Fonte no bucket silver.
     pub fonte: &'static str,
+    /// Prefixo do recurso; todos os ponteiros sob ele serão coletados.
     pub prefixo_recurso: &'static str,
+    /// Nome com que a tabela ficará visível no SQL Gold.
     pub nome_tabela: &'static str,
 }
 
@@ -31,9 +39,14 @@ pub async fn resolver_tabelas_silver(
     let mut hasher = Sha256::new();
 
     for entrada in entradas {
-        let (arquivos, manifesto_chave) =
-            resolver_ponteiro(silver, entrada.fonte, entrada.recurso, entrada.nome_tabela, diretorio)
-                .await?;
+        let (arquivos, manifesto_chave) = resolver_ponteiro(
+            silver,
+            entrada.fonte,
+            entrada.recurso,
+            entrada.nome_tabela,
+            diretorio,
+        )
+        .await?;
         hasher.update(manifesto_chave.as_bytes());
         tabelas.push(TabelaSilver {
             nome: entrada.nome_tabela.to_owned(),
@@ -56,9 +69,14 @@ pub async fn resolver_tabelas_silver_misto(
     let mut hasher = Sha256::new();
 
     for entrada in simples {
-        let (arquivos, manifesto_chave) =
-            resolver_ponteiro(silver, entrada.fonte, entrada.recurso, entrada.nome_tabela, diretorio)
-                .await?;
+        let (arquivos, manifesto_chave) = resolver_ponteiro(
+            silver,
+            entrada.fonte,
+            entrada.recurso,
+            entrada.nome_tabela,
+            diretorio,
+        )
+        .await?;
         hasher.update(manifesto_chave.as_bytes());
         tabelas.push(TabelaSilver {
             nome: entrada.nome_tabela.to_owned(),
@@ -127,26 +145,28 @@ async fn resolver_ponteiro(
     diretorio: &Path,
 ) -> Result<(Vec<String>, String), ErroDeIngestao> {
     let chave_ponteiro = LocalizacaoRaw::ultima_versao(fonte, recurso);
-    let bytes = silver
-        .ler_controle(&chave_ponteiro)
-        .await?
-        .ok_or_else(|| ErroDeIngestao::Manifesto {
-            recurso: recurso.into(),
-            detalhe: format!("ponteiro silver ausente: {chave_ponteiro}"),
-        })?;
+    let bytes =
+        silver
+            .ler_controle(&chave_ponteiro)
+            .await?
+            .ok_or_else(|| ErroDeIngestao::Manifesto {
+                recurso: recurso.into(),
+                detalhe: format!("ponteiro silver ausente: {chave_ponteiro}"),
+            })?;
     let ponteiro: UltimaVersao =
         serde_json::from_slice(&bytes).map_err(|e| ErroDeIngestao::Manifesto {
             recurso: recurso.into(),
             detalhe: format!("ponteiro silver inválido: {e}"),
         })?;
 
-    let bytes_manifesto = silver
-        .ler(&ponteiro.manifesto)
-        .await?
-        .ok_or_else(|| ErroDeIngestao::Manifesto {
-            recurso: recurso.into(),
-            detalhe: format!("manifesto silver ausente: {}", ponteiro.manifesto),
-        })?;
+    let bytes_manifesto =
+        silver
+            .ler(&ponteiro.manifesto)
+            .await?
+            .ok_or_else(|| ErroDeIngestao::Manifesto {
+                recurso: recurso.into(),
+                detalhe: format!("manifesto silver ausente: {}", ponteiro.manifesto),
+            })?;
     let manifesto: ManifestoRaw =
         serde_json::from_slice(&bytes_manifesto).map_err(|e| ErroDeIngestao::Manifesto {
             recurso: recurso.into(),
@@ -174,19 +194,20 @@ async fn baixar_parte(
     chave: &str,
     destino: &PathBuf,
 ) -> Result<(), ErroDeIngestao> {
-    let mut arquivo = tokio::fs::File::create(destino)
+    let mut arquivo =
+        tokio::fs::File::create(destino)
+            .await
+            .map_err(|e| ErroDeIngestao::Manifesto {
+                recurso: chave.into(),
+                detalhe: format!("falha ao criar arquivo temporário: {e}"),
+            })?;
+    let existe = armazenamento.ler_fluxo(chave, &mut arquivo).await?;
+    tokio::io::AsyncWriteExt::flush(&mut arquivo)
         .await
         .map_err(|e| ErroDeIngestao::Manifesto {
             recurso: chave.into(),
-            detalhe: format!("falha ao criar arquivo temporário: {e}"),
-        })?;
-    let existe = armazenamento.ler_fluxo(chave, &mut arquivo).await?;
-    tokio::io::AsyncWriteExt::flush(&mut arquivo).await.map_err(|e| {
-        ErroDeIngestao::Manifesto {
-            recurso: chave.into(),
             detalhe: format!("falha ao gravar arquivo temporário: {e}"),
-        }
-    })?;
+        })?;
     if !existe {
         return Err(ErroDeIngestao::Manifesto {
             recurso: chave.into(),
