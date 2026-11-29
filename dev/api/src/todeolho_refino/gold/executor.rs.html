@@ -63,26 +63,17 @@
 <a href=#63 id=63 data-nosnippet>63</a>                )
 <a href=#64 id=64 data-nosnippet>64</a>                .<span class="kw">await</span><span class="question-mark">?</span>;
 <a href=#65 id=65 data-nosnippet>65</a>        } <span class="kw">else </span>{
-<a href=#66 id=66 data-nosnippet>66</a>            <span class="kw">let </span>selects: Vec&lt;String&gt; = tabela
-<a href=#67 id=67 data-nosnippet>67</a>                .arquivos
-<a href=#68 id=68 data-nosnippet>68</a>                .iter()
-<a href=#69 id=69 data-nosnippet>69</a>                .map(|f| {
-<a href=#70 id=70 data-nosnippet>70</a>                    <span class="macro">format!</span>(
-<a href=#71 id=71 data-nosnippet>71</a>                        <span class="string">"SELECT * FROM read_parquet('{}', union_by_name = true)"</span>,
-<a href=#72 id=72 data-nosnippet>72</a>                        f.replace(<span class="string">'\''</span>, <span class="string">"''"</span>)
-<a href=#73 id=73 data-nosnippet>73</a>                    )
-<a href=#74 id=74 data-nosnippet>74</a>                })
-<a href=#75 id=75 data-nosnippet>75</a>                .collect();
-<a href=#76 id=76 data-nosnippet>76</a>            <span class="kw">let </span>union_sql = <span class="macro">format!</span>(
-<a href=#77 id=77 data-nosnippet>77</a>                <span class="string">"CREATE OR REPLACE VIEW \"{}\" AS {}"</span>,
-<a href=#78 id=78 data-nosnippet>78</a>                tabela.nome.replace(<span class="string">'"'</span>, <span class="string">"\"\""</span>),
-<a href=#79 id=79 data-nosnippet>79</a>                selects.join(<span class="string">" UNION ALL "</span>)
-<a href=#80 id=80 data-nosnippet>80</a>            );
-<a href=#81 id=81 data-nosnippet>81</a>            contexto.sql(<span class="kw-2">&amp;</span>union_sql).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#82 id=82 data-nosnippet>82</a>        }
-<a href=#83 id=83 data-nosnippet>83</a>    }
-<a href=#84 id=84 data-nosnippet>84</a>
-<a href=#85 id=85 data-nosnippet>85</a>    <span class="kw">let </span>dataframe = contexto.sql(sql).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#86 id=86 data-nosnippet>86</a>    <span class="prelude-val">Ok</span>(dataframe.execute_stream().<span class="kw">await</span><span class="question-mark">?</span>)
-<a href=#87 id=87 data-nosnippet>87</a>}
+<a href=#66 id=66 data-nosnippet>66</a>            <span class="kw">let </span>dir = Path::new(<span class="kw-2">&amp;</span>tabela.arquivos[<span class="number">0</span>])
+<a href=#67 id=67 data-nosnippet>67</a>                .parent()
+<a href=#68 id=68 data-nosnippet>68</a>                .map(|p| <span class="macro">format!</span>(<span class="string">"{}/"</span>, p.display()))
+<a href=#69 id=69 data-nosnippet>69</a>                .unwrap_or_else(|| tabela.arquivos[<span class="number">0</span>].clone());
+<a href=#70 id=70 data-nosnippet>70</a>            contexto
+<a href=#71 id=71 data-nosnippet>71</a>                .register_parquet(<span class="kw-2">&amp;</span>tabela.nome, <span class="kw-2">&amp;</span>dir, ParquetReadOptions::default())
+<a href=#72 id=72 data-nosnippet>72</a>                .<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#73 id=73 data-nosnippet>73</a>        }
+<a href=#74 id=74 data-nosnippet>74</a>    }
+<a href=#75 id=75 data-nosnippet>75</a>
+<a href=#76 id=76 data-nosnippet>76</a>    <span class="kw">let </span>dataframe = contexto.sql(sql).<span class="kw">await</span><span class="question-mark">?</span>;
+<a href=#77 id=77 data-nosnippet>77</a>    <span class="prelude-val">Ok</span>(dataframe.execute_stream().<span class="kw">await</span><span class="question-mark">?</span>)
+<a href=#78 id=78 data-nosnippet>78</a>}
 </code></pre></div></section></main></body></html>
