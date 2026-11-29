@@ -19,9 +19,11 @@ use todeolho_infraestrutura::{
 };
 use todeolho_nucleo::{
     ArmazenamentoRaw, Camada, CatalogoDeFontes, ContextoDeExecucao, DagDeIngestao,
-    DescricaoDeFonte, DescricaoDeTarefa, DispachadorDeExecucoes, EstadoDaTarefa, ExecutorDeDag,
-    FiltroDeTarefas, FonteDeDados, PedidoDeExecucao, PerfilHttp, RegistradorDeExecucao,
-    RegistroDeExecucao, RelatorioDaExecucao, RespostaDeDespacho, Tarefa, TarefaPlanejada,
+    DescricaoDeFonte, DescricaoDeTarefa, DispachadorDeExecucoes, EstadoDaTarefa, EstadoRegistrado,
+    ExecutorDeDag, FiltroDeTarefas, FonteDeDados, ObservadorDeExecucao, PedidoDeExecucao,
+    PerfilHttp, ProgressoDaTarefa, RegistradorDeExecucao, RegistroDeExecucao, RegistroDeFonte,
+    RegistroDeTarefa, RelatorioDaExecucao, RespostaDeDespacho, ResultadoDaTarefa, Tarefa,
+    TarefaPlanejada,
 };
 use todeolho_refino::{
     ConfiguracaoExecutorSql, EntradaSilver, EntradaSilverParticionada, FiltrosSqlEmendas,
@@ -298,6 +300,9 @@ async fn despachar_execucao(nome: String, camada: Camada) -> Result<()> {
         }
         Camada::Silver => {
             eprintln!("despacho de silver pelo painel ainda não implementado: {nome}");
+        }
+        Camada::Gold => {
+            eprintln!("despacho de gold pelo painel ainda não implementado: {nome}");
         }
     }
     Ok(())
@@ -3413,8 +3418,52 @@ async fn refinar_gold(
     let id_execucao = Uuid::new_v4().to_string();
     let iniciada_em = Utc::now();
 
+    let fontes: Vec<RegistroDeFonte> = CONTRATOS
+        .iter()
+        .map(|c| {
+            let nome_tarefa = format!("gold_{}_{}", c.fonte, c.recurso);
+            RegistroDeFonte {
+                nome: nome_tarefa.clone(),
+                tarefas: vec![RegistroDeTarefa {
+                    nome: nome_tarefa,
+                    nivel: 0,
+                    depende_de: Vec::new(),
+                    estado: EstadoRegistrado::Pendente,
+                    iniciada_em: None,
+                    duracao_ms: None,
+                    partes: None,
+                    bytes: None,
+                    bytes_baixados: None,
+                    bytes_total: None,
+                    detalhe: None,
+                }],
+            }
+        })
+        .collect();
+
+    let historico = Arc::new(historico()?);
+    historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+
+    let registro = RegistroDeExecucao {
+        id: id_execucao.clone(),
+        camada: Camada::Gold,
+        iniciada_em,
+        atualizada_em: iniciada_em,
+        concluida_em: None,
+        fontes,
+    };
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(registro, historico.clone()).com_sinalizador(historico),
+    );
+    registrador.publicar().await;
+    tokio::spawn({
+        let registrador = Arc::clone(&registrador);
+        async move { registrador.manter_batimento().await }
+    });
+
     let mut processados = 0usize;
     for contrato in CONTRATOS {
+        let nome_tarefa = format!("gold_{}_{}", contrato.fonte, contrato.recurso);
         let silver_ref = Arc::clone(&silver);
         let simples = contrato.simples;
         let particionadas = contrato.particionadas;
@@ -3451,13 +3500,33 @@ async fn refinar_gold(
 
         if !tarefa.pendente(gold.as_ref()).await? {
             println!("  gold_{}_{}:  em dia", contrato.fonte, contrato.recurso);
+            let resultado = ResultadoDaTarefa {
+                nome: nome_tarefa.clone(),
+                estado: EstadoDaTarefa::Concluida(todeolho_nucleo::ResumoDaTarefa {
+                    partes: 0,
+                    bytes: 0,
+                    reaproveitada: true,
+                    motivo: None,
+                }),
+                duracao: Duration::ZERO,
+            };
+            registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
             continue;
         }
+
+        registrador
+            .tarefa_iniciada(
+                &nome_tarefa,
+                &nome_tarefa,
+                Arc::new(ProgressoDaTarefa::default()),
+            )
+            .await;
 
         println!(
             "  gold_{}_{}:  processando...",
             contrato.fonte, contrato.recurso
         );
+        let inicio = std::time::Instant::now();
         let contexto = ContextoDeExecucao {
             armazenamento: Arc::clone(&gold),
             id_execucao: id_execucao.clone(),
@@ -3467,25 +3536,50 @@ async fn refinar_gold(
             )?),
             progresso: None,
         };
-        let resumo = tarefa.executar(&contexto).await.with_context(|| {
-            format!(
-                "falha ao executar gold_{}_{}",
-                contrato.fonte, contrato.recurso
-            )
-        })?;
-        if resumo.reaproveitada {
-            println!(
-                "  gold_{}_{}:  reaproveitada",
-                contrato.fonte, contrato.recurso
-            );
-        } else {
-            println!(
-                "  gold_{}_{}:  {} parte(s), {} bytes",
-                contrato.fonte, contrato.recurso, resumo.partes, resumo.bytes
-            );
-            processados += 1;
+        match tarefa.executar(&contexto).await {
+            Ok(resumo) => {
+                let duracao = inicio.elapsed();
+                if resumo.reaproveitada {
+                    println!(
+                        "  gold_{}_{}:  reaproveitada",
+                        contrato.fonte, contrato.recurso
+                    );
+                } else {
+                    println!(
+                        "  gold_{}_{}:  {} parte(s), {} bytes",
+                        contrato.fonte, contrato.recurso, resumo.partes, resumo.bytes
+                    );
+                    processados += 1;
+                }
+                let resultado = ResultadoDaTarefa {
+                    nome: nome_tarefa.clone(),
+                    estado: EstadoDaTarefa::Concluida(todeolho_nucleo::ResumoDaTarefa {
+                        partes: resumo.partes,
+                        bytes: resumo.bytes,
+                        reaproveitada: resumo.reaproveitada,
+                        motivo: None,
+                    }),
+                    duracao,
+                };
+                registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
+            }
+            Err(erro) => {
+                let duracao = inicio.elapsed();
+                let msg = format!("{erro:#}");
+                println!(
+                    "  gold_{}_{}:  FALHOU: {msg}",
+                    contrato.fonte, contrato.recurso
+                );
+                let resultado = ResultadoDaTarefa {
+                    nome: nome_tarefa.clone(),
+                    estado: EstadoDaTarefa::Falhou(msg),
+                    duracao,
+                };
+                registrador.tarefa_finalizada(&nome_tarefa, &resultado).await;
+            }
         }
     }
+    registrador.concluir().await;
 
     if processados > 0 {
         println!("Gold: {processados} dimensão(ões) publicada(s).");

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Console SQL web das camadas Bronze e Silver usando o DuckDB nativo.
+"""Console SQL web das camadas Bronze, Silver e Gold usando o DuckDB nativo.
 
 Serve uma página com editor + lista de tabelas e executa o SQL chamando o `duckdb`
-(CLI, `-json`) sobre as views Bronze/Silver geradas em `/tmp/init.sql`. Sem dependências
+(CLI, `-json`) sobre as views Bronze/Silver/Gold geradas em `/tmp/init.sql`. Sem dependências
 externas e sem nuvem — é a alternativa self-hosted à UI hospedada da MotherDuck (#167).
 """
 
@@ -140,7 +140,7 @@ function grupoDaTabela(tabela) {
 }
 
 function rotuloCamada(camada) {
-  return ({ bronze: "Bronze", silver: "Silver", qualidade: "Qualidade", outros: "Outras tabelas" })[camada] || camada;
+  return ({ bronze: "Bronze", silver: "Silver", gold: "Gold", qualidade: "Qualidade", outros: "Outras tabelas" })[camada] || camada;
 }
 
 function rotuloFonte(fonte) {
