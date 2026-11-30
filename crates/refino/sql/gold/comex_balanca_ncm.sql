@@ -14,22 +14,22 @@ agg AS (
         codigo_ncm,
         uf,
         ano,
-        SUM(CASE WHEN fluxo = 'exp' THEN valor_fob_dolar ELSE 0 END) AS exportacao_fob_dolar,
-        SUM(CASE WHEN fluxo = 'imp' THEN valor_fob_dolar ELSE 0 END) AS importacao_fob_dolar,
+        SUM(CASE WHEN fluxo = 'exp' THEN valor_fob_dolar ELSE 0 END) AS exportacao_usd,
+        SUM(CASE WHEN fluxo = 'imp' THEN valor_fob_dolar ELSE 0 END) AS importacao_usd,
         SUM(CASE WHEN fluxo = 'exp' THEN kg_liquido ELSE 0 END) AS exportacao_kg,
         SUM(CASE WHEN fluxo = 'imp' THEN kg_liquido ELSE 0 END) AS importacao_kg
     FROM base
     GROUP BY codigo_ncm, uf, ano
 )
 SELECT
-    codigo_ncm,
+    codigo_ncm AS ncm,
     uf,
     ano,
-    exportacao_fob_dolar,
-    importacao_fob_dolar,
-    exportacao_fob_dolar - importacao_fob_dolar AS saldo_fob_dolar,
+    exportacao_usd,
+    importacao_usd,
+    exportacao_usd - importacao_usd AS saldo_comercial,
     exportacao_kg,
     importacao_kg,
-    'gold-comex-balanca-ncm-v1' AS _tdoa_gold_regra
+    'gold-comex-balanca-ncm-v2' AS _tdoa_gold_regra
 FROM agg
 ORDER BY codigo_ncm, uf, ano

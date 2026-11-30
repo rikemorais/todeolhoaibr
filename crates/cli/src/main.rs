@@ -3797,16 +3797,23 @@ async fn refinar_gold(
             regra: "gold-cvm-por-empresa-v1",
             sql: include_str!("../../refino/sql/gold/cvm_por_empresa.sql"),
             simples: &[],
-            particionadas: &[EntradaSilverParticionada {
-                fonte: "cvm-dfp",
-                prefixo_recurso: "dfp",
-                nome_tabela: "cvm_dfp",
-            }],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "cvm-dfp",
+                    prefixo_recurso: "dfp",
+                    nome_tabela: "cvm_dfp",
+                },
+                EntradaSilverParticionada {
+                    fonte: "cvm-itr",
+                    prefixo_recurso: "itr",
+                    nome_tabela: "cvm_itr",
+                },
+            ],
         },
         ContratoGold {
             fonte: "comex",
             recurso: "balanca-municipio",
-            regra: "gold-comex-balanca-municipio-v1",
+            regra: "gold-comex-balanca-municipio-v2",
             sql: include_str!("../../refino/sql/gold/comex_balanca_municipio.sql"),
             simples: &[],
             particionadas: &[EntradaSilverParticionada {
@@ -3818,7 +3825,7 @@ async fn refinar_gold(
         ContratoGold {
             fonte: "comex",
             recurso: "balanca-ncm",
-            regra: "gold-comex-balanca-ncm-v1",
+            regra: "gold-comex-balanca-ncm-v2",
             sql: include_str!("../../refino/sql/gold/comex_balanca_ncm.sql"),
             simples: &[],
             particionadas: &[EntradaSilverParticionada {

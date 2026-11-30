@@ -14,10 +14,11 @@ agg AS (
         codigo_municipio_ibge,
         uf,
         ano,
-        SUM(CASE WHEN fluxo = 'exp' THEN valor_fob_dolar ELSE 0 END) AS exportacao_fob_dolar,
-        SUM(CASE WHEN fluxo = 'imp' THEN valor_fob_dolar ELSE 0 END) AS importacao_fob_dolar,
+        SUM(CASE WHEN fluxo = 'exp' THEN valor_fob_dolar ELSE 0 END) AS exportacao_usd,
+        SUM(CASE WHEN fluxo = 'imp' THEN valor_fob_dolar ELSE 0 END) AS importacao_usd,
         SUM(CASE WHEN fluxo = 'exp' THEN kg_liquido ELSE 0 END) AS exportacao_kg,
-        SUM(CASE WHEN fluxo = 'imp' THEN kg_liquido ELSE 0 END) AS importacao_kg
+        SUM(CASE WHEN fluxo = 'imp' THEN kg_liquido ELSE 0 END) AS importacao_kg,
+        CAST(COUNT(*) AS BIGINT) AS total_operacoes
     FROM base
     GROUP BY codigo_municipio_ibge, uf, ano
 )
@@ -25,11 +26,12 @@ SELECT
     codigo_municipio_ibge,
     uf,
     ano,
-    exportacao_fob_dolar,
-    importacao_fob_dolar,
-    exportacao_fob_dolar - importacao_fob_dolar AS saldo_fob_dolar,
+    exportacao_usd,
+    importacao_usd,
+    exportacao_usd - importacao_usd AS saldo_comercial,
     exportacao_kg,
     importacao_kg,
-    'gold-comex-balanca-municipio-v1' AS _tdoa_gold_regra
+    total_operacoes,
+    'gold-comex-balanca-municipio-v2' AS _tdoa_gold_regra
 FROM agg
 ORDER BY uf, codigo_municipio_ibge, ano
