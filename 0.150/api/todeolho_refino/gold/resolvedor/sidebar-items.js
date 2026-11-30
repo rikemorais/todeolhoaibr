@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["resolver_tabelas_silver","resolver_tabelas_silver_misto"],"struct":["EntradaSilver","EntradaSilverParticionada"]};

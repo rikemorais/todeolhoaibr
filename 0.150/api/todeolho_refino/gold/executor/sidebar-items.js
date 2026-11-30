@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["executar_sql_gold"],"struct":["TabelaSilver"]};
