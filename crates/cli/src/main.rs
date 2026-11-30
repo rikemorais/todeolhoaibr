@@ -3545,6 +3545,159 @@ async fn refinar_gold(
                 nome_tabela: "mapa_empresas",
             }],
         },
+        // --- Fase 5: Legislativo e Eleitoral ---
+        ContratoGold {
+            fonte: "tse",
+            recurso: "votacao-por-municipio",
+            regra: "gold-tse-votacao-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/tse_votacao_por_municipio.sql"),
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "municipios",
+                nome_tabela: "ibge_municipios",
+            }],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "tse",
+                prefixo_recurso: "votacao_secao",
+                nome_tabela: "tse_votacao_secao",
+            }],
+        },
+        ContratoGold {
+            fonte: "tse",
+            recurso: "candidaturas-por-municipio",
+            regra: "gold-tse-candidaturas-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/tse_candidaturas_por_municipio.sql"),
+            simples: &[EntradaSilver {
+                fonte: "ibge",
+                recurso: "municipios",
+                nome_tabela: "ibge_municipios",
+            }],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "tse",
+                    prefixo_recurso: "candidaturas",
+                    nome_tabela: "tse_candidaturas",
+                },
+                EntradaSilverParticionada {
+                    fonte: "tse",
+                    prefixo_recurso: "bens",
+                    nome_tabela: "tse_bens",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "tse",
+            recurso: "financiamento-por-municipio",
+            regra: "gold-tse-financiamento-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/tse_financiamento_por_municipio.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2018/receitas-candidatos",
+                    nome_tabela: "rc_2018",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2020/receitas-candidatos",
+                    nome_tabela: "rc_2020",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2022/receitas-candidatos",
+                    nome_tabela: "rc_2022",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2024/receitas-candidatos",
+                    nome_tabela: "rc_2024",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2018/despesas-contratadas",
+                    nome_tabela: "dc_2018",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2020/despesas-contratadas",
+                    nome_tabela: "dc_2020",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2022/despesas-contratadas",
+                    nome_tabela: "dc_2022",
+                },
+                EntradaSilver {
+                    fonte: "tse",
+                    recurso: "prestacao-contas/ano=2024/despesas-contratadas",
+                    nome_tabela: "dc_2024",
+                },
+            ],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "camara",
+            recurso: "despesas-por-deputado",
+            regra: "gold-camara-despesas-por-deputado-v1",
+            sql: include_str!("../../refino/sql/gold/camara_despesas_por_deputado.sql"),
+            simples: &[EntradaSilver {
+                fonte: "camara",
+                recurso: "deputados",
+                nome_tabela: "camara_deputados",
+            }],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "camara",
+                prefixo_recurso: "despesas",
+                nome_tabela: "camara_despesas",
+            }],
+        },
+        ContratoGold {
+            fonte: "senado",
+            recurso: "despesas-por-parlamentar",
+            regra: "gold-senado-despesas-por-parlamentar-v1",
+            sql: include_str!("../../refino/sql/gold/senado_despesas_por_parlamentar.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "senado",
+                    prefixo_recurso: "despesas",
+                    nome_tabela: "senado_despesas",
+                },
+                EntradaSilverParticionada {
+                    fonte: "senado",
+                    prefixo_recurso: "parlamentares",
+                    nome_tabela: "senado_parlamentares",
+                },
+                EntradaSilverParticionada {
+                    fonte: "senado",
+                    prefixo_recurso: "votos",
+                    nome_tabela: "senado_votos",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "legislativo",
+            recurso: "votacoes",
+            regra: "gold-legislativo-votacoes-v1",
+            sql: include_str!("../../refino/sql/gold/legislativo_votacoes.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "camara",
+                    prefixo_recurso: "votacoes/votacoes",
+                    nome_tabela: "camara_votacoes",
+                },
+                EntradaSilverParticionada {
+                    fonte: "senado",
+                    prefixo_recurso: "votacoes",
+                    nome_tabela: "senado_votacoes",
+                },
+            ],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
