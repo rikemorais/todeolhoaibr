@@ -3705,17 +3705,61 @@ async fn refinar_gold(
             regra: "gold-bcb-macro-v1",
             sql: include_str!("../../refino/sql/gold/bcb_macro.sql"),
             simples: &[
-                EntradaSilver { fonte: "bcb", recurso: "series/selic-mensal", nome_tabela: "bcb_selic" },
-                EntradaSilver { fonte: "bcb", recurso: "series/ipca-mensal", nome_tabela: "bcb_ipca" },
-                EntradaSilver { fonte: "bcb", recurso: "series/igpm-mensal", nome_tabela: "bcb_igpm" },
-                EntradaSilver { fonte: "bcb", recurso: "series/cdi-mensal", nome_tabela: "bcb_cdi" },
-                EntradaSilver { fonte: "bcb", recurso: "series/cambio-dolar-mensal", nome_tabela: "bcb_cambio" },
-                EntradaSilver { fonte: "bcb", recurso: "series/inpc-mensal", nome_tabela: "bcb_inpc" },
-                EntradaSilver { fonte: "bcb", recurso: "series/ipca-12-meses", nome_tabela: "bcb_ipca12" },
-                EntradaSilver { fonte: "bcb", recurso: "series/ibc-br", nome_tabela: "bcb_ibc" },
-                EntradaSilver { fonte: "bcb", recurso: "series/credito-total-pib", nome_tabela: "bcb_credito" },
-                EntradaSilver { fonte: "bcb", recurso: "series/divida-liquida-setor-publico-pib", nome_tabela: "bcb_divida" },
-                EntradaSilver { fonte: "bcb", recurso: "series/inadimplencia-credito-total", nome_tabela: "bcb_inadimplencia" },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/selic-mensal",
+                    nome_tabela: "bcb_selic",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/ipca-mensal",
+                    nome_tabela: "bcb_ipca",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/igpm-mensal",
+                    nome_tabela: "bcb_igpm",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/cdi-mensal",
+                    nome_tabela: "bcb_cdi",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/cambio-dolar-mensal",
+                    nome_tabela: "bcb_cambio",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/inpc-mensal",
+                    nome_tabela: "bcb_inpc",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/ipca-12-meses",
+                    nome_tabela: "bcb_ipca12",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/ibc-br",
+                    nome_tabela: "bcb_ibc",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/credito-total-pib",
+                    nome_tabela: "bcb_credito",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/divida-liquida-setor-publico-pib",
+                    nome_tabela: "bcb_divida",
+                },
+                EntradaSilver {
+                    fonte: "bcb",
+                    recurso: "series/inadimplencia-credito-total",
+                    nome_tabela: "bcb_inadimplencia",
+                },
             ],
             particionadas: &[],
         },
@@ -3724,12 +3768,16 @@ async fn refinar_gold(
             recurso: "indicadores",
             regra: "gold-indicadores-internacionais-v1",
             sql: include_str!("../../refino/sql/gold/indicadores_internacionais.sql"),
-            simples: &[
-                EntradaSilver { fonte: "undp", recurso: "indices-compostos", nome_tabela: "undp_indices" },
-            ],
-            particionadas: &[
-                EntradaSilverParticionada { fonte: "world-bank", prefixo_recurso: "indicadores", nome_tabela: "wb_indicadores" },
-            ],
+            simples: &[EntradaSilver {
+                fonte: "undp",
+                recurso: "indices-compostos",
+                nome_tabela: "undp_indices",
+            }],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "world-bank",
+                prefixo_recurso: "indicadores",
+                nome_tabela: "wb_indicadores",
+            }],
         },
         ContratoGold {
             fonte: "b3",
@@ -3737,9 +3785,11 @@ async fn refinar_gold(
             regra: "gold-b3-por-ano-v1",
             sql: include_str!("../../refino/sql/gold/b3_por_ano.sql"),
             simples: &[],
-            particionadas: &[
-                EntradaSilverParticionada { fonte: "b3", prefixo_recurso: "cotahist", nome_tabela: "b3_cotahist" },
-            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "b3",
+                prefixo_recurso: "cotahist",
+                nome_tabela: "b3_cotahist",
+            }],
         },
         ContratoGold {
             fonte: "cvm",
@@ -3747,9 +3797,11 @@ async fn refinar_gold(
             regra: "gold-cvm-por-empresa-v1",
             sql: include_str!("../../refino/sql/gold/cvm_por_empresa.sql"),
             simples: &[],
-            particionadas: &[
-                EntradaSilverParticionada { fonte: "cvm-dfp", prefixo_recurso: "dfp", nome_tabela: "cvm_dfp" },
-            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "cvm-dfp",
+                prefixo_recurso: "dfp",
+                nome_tabela: "cvm_dfp",
+            }],
         },
         ContratoGold {
             fonte: "comex",
@@ -3757,9 +3809,11 @@ async fn refinar_gold(
             regra: "gold-comex-balanca-municipio-v1",
             sql: include_str!("../../refino/sql/gold/comex_balanca_municipio.sql"),
             simples: &[],
-            particionadas: &[
-                EntradaSilverParticionada { fonte: "comex-mun", prefixo_recurso: "mun", nome_tabela: "comex_mun" },
-            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "comex-mun",
+                prefixo_recurso: "mun",
+                nome_tabela: "comex_mun",
+            }],
         },
         ContratoGold {
             fonte: "comex",
@@ -3767,9 +3821,11 @@ async fn refinar_gold(
             regra: "gold-comex-balanca-ncm-v1",
             sql: include_str!("../../refino/sql/gold/comex_balanca_ncm.sql"),
             simples: &[],
-            particionadas: &[
-                EntradaSilverParticionada { fonte: "comex-ncm", prefixo_recurso: "ncm", nome_tabela: "comex_ncm" },
-            ],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "comex-ncm",
+                prefixo_recurso: "ncm",
+                nome_tabela: "comex_ncm",
+            }],
         },
     ];
 
