@@ -3834,6 +3834,141 @@ async fn refinar_gold(
                 nome_tabela: "comex_ncm",
             }],
         },
+        // --- Fase 7: Cobertura Completa ---
+        ContratoGold {
+            fonte: "ana",
+            recurso: "estacoes-por-municipio",
+            regra: "gold-ana-estacoes-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/ana_estacoes_por_municipio.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ana",
+                    recurso: "estacoes-fluviometricas",
+                    nome_tabela: "ana_fluvio",
+                },
+                EntradaSilver {
+                    fonte: "ana",
+                    recurso: "estacoes-pluviometricas",
+                    nome_tabela: "ana_pluvio",
+                },
+            ],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "legislaturas",
+            regra: "gold-dim-legislaturas-v1",
+            sql: include_str!("../../refino/sql/gold/dim_legislaturas.sql"),
+            simples: &[EntradaSilver {
+                fonte: "camara",
+                recurso: "legislaturas",
+                nome_tabela: "camara_legislaturas",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "dim",
+            recurso: "partidos",
+            regra: "gold-dim-partidos-v1",
+            sql: include_str!("../../refino/sql/gold/dim_partidos.sql"),
+            simples: &[EntradaSilver {
+                fonte: "camara",
+                recurso: "partidos",
+                nome_tabela: "camara_partidos",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
+            fonte: "camara",
+            recurso: "tramitacoes-por-ano",
+            regra: "gold-camara-tramitacoes-por-ano-v1",
+            sql: include_str!("../../refino/sql/gold/camara_tramitacoes_por_ano.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "camara",
+                prefixo_recurso: "tramitacoes",
+                nome_tabela: "camara_tramitacoes",
+            }],
+        },
+        ContratoGold {
+            fonte: "conab",
+            recurso: "safras",
+            regra: "gold-conab-safras-v1",
+            sql: include_str!("../../refino/sql/gold/conab_safras.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "conab-safras",
+                prefixo_recurso: "safras",
+                nome_tabela: "conab_safras",
+            }],
+        },
+        ContratoGold {
+            fonte: "emendas",
+            recurso: "cgu-por-ano",
+            regra: "gold-emendas-cgu-por-ano-v1",
+            sql: include_str!("../../refino/sql/gold/emendas_cgu_por_ano.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "emendas-cgu",
+                prefixo_recurso: "cgu",
+                nome_tabela: "emendas_cgu",
+            }],
+        },
+        ContratoGold {
+            fonte: "remuneracao",
+            recurso: "estadual",
+            regra: "gold-remuneracao-estadual-v2",
+            sql: include_str!("../../refino/sql/gold/remuneracao_estadual.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "remuneracao-estadual-go",
+                    prefixo_recurso: "uf=GO",
+                    nome_tabela: "rem_go",
+                },
+                EntradaSilverParticionada {
+                    fonte: "remuneracao-estadual-mg",
+                    prefixo_recurso: "uf=MG",
+                    nome_tabela: "rem_mg",
+                },
+            ],
+        },
+        ContratoGold {
+            fonte: "senado",
+            recurso: "processos-por-ano",
+            regra: "gold-senado-processos-por-ano-v1",
+            sql: include_str!("../../refino/sql/gold/senado_processos_por_ano.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "senado",
+                prefixo_recurso: "processos",
+                nome_tabela: "senado_processos",
+            }],
+        },
+        ContratoGold {
+            fonte: "snis",
+            recurso: "pluviais-por-municipio",
+            regra: "gold-snis-pluviais-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/snis_pluviais_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "snis-pluviais",
+                prefixo_recurso: "pluviais",
+                nome_tabela: "snis_pluviais",
+            }],
+        },
+        ContratoGold {
+            fonte: "transparencia",
+            recurso: "servidores-por-orgao",
+            regra: "gold-transparencia-servidores-por-orgao-v1",
+            sql: include_str!("../../refino/sql/gold/transparencia_servidores_por_orgao.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "transparencia-servidores-ativos",
+                prefixo_recurso: "servidores-ativos",
+                nome_tabela: "servidores_ativos",
+            }],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
