@@ -146,7 +146,7 @@ Total parcial: fontes a consultar: 4; tarefas sem estimativa: 0. + indica valor 
 ```
 
 Antes de executar, o projeto compara o espaço necessário com o espaço livre e pede confirmação. **Se não couber, a execução é recusada.**
-No primeiro prompt, **Enter seleciona todas as fontes e tarefas sem perguntas adicionais**, inclusive as `sob demanda`; digite `q` para sair sem executar. Isso é diferente de `executar --todas`, que exclui as fontes `sob demanda`.
+No primeiro prompt, **Enter seleciona todas as fontes e tarefas sem perguntas adicionais**, inclusive as `sob demanda`; digite `q` para sair sem executar. `executar --todas` inclui ANAC, IPS Brasil, mortalidade infantil e cartões do Portal da Transparência, mas continua excluindo as fontes legadas marcadas como `sob demanda`.
 Uma combinação de filtros sem tarefas, mesmo quando cada valor existe isoladamente, produz um erro que mostra a combinação solicitada.
 
 A ingestão é **idempotente**: antes de baixar, o projeto confere o que já existe na camada Raw e só (re)ingere o que está **ausente, desatualizado, menor ou incompleto**. O que continua igual é reaproveitado; as APIs paginadas usam requisição condicional (`If-None-Match`), e uma carga longa interrompida continua de onde parou. O painel indica, por tarefa, se foi reaproveitada ou reingerida e por quê (ver [ADR 0012](docs/adr/0012-pre-checagem-idempotente.md)).
@@ -162,7 +162,7 @@ docker compose run --rm --build ingestao executar tse --filtro ano=2024 --filtro
 # Várias eleições e UFs
 docker compose run --rm --build ingestao executar tse --filtro ano=2022,2024 --filtro uf=AC,SP
 
-# Todas as fontes, exceto as muito grandes (o TSE só roda pelo nome)
+# Todas as fontes, exceto as legadas marcadas como sob demanda (o TSE só roda pelo nome)
 docker compose run --rm --build ingestao executar --todas
 
 # Sem a pergunta de confirmação, para automações. A verificação de espaço continua valendo.
@@ -173,6 +173,8 @@ docker compose run --rm --build -T ingestao executar ibge --sim
 docker compose run --rm ingestao listar
 docker compose run --rm ingestao plano camara
 ```
+
+`executar --todas` exige `PORTAL_TRANSPARENCIA_TOKEN` no `.env`, pois inclui a fonte de cartões do Portal da Transparência. Sem essa credencial, a seleção falha antes de iniciar as tarefas. Veja [a configuração da fonte](docs/fontes/transparencia-cpgf.md).
 
 ### Votos do TSE
 
