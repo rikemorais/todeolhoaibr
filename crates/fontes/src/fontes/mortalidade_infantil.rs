@@ -103,4 +103,21 @@ mod testes {
     fn nao_exige_credencial() {
         assert!(FonteMortalidadeInfantil.perfil_http().credencial.is_none());
     }
+
+    #[test]
+    fn nome_e_mortalidade_infantil() {
+        assert_eq!(FonteMortalidadeInfantil.nome(), "mortalidade-infantil");
+    }
+
+    #[test]
+    fn descricao_nao_e_vazia() {
+        assert!(!FonteMortalidadeInfantil.descricao().is_empty());
+    }
+
+    #[test]
+    fn urls_das_series_contam_ipeadata() {
+        for serie in SERIES {
+            assert!(url_serie(serie).contains("ipeadata.gov.br"));
+        }
+    }
 }
