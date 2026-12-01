@@ -30,6 +30,7 @@ pub use fontes::datasus::FonteDataSus;
 pub use fontes::emendas::FonteEmendas;
 pub use fontes::energia::FonteEnergia;
 pub use fontes::fao::FonteFao;
+pub use fontes::fipezap::FonteFipeZap;
 pub use fontes::gfw::FonteGfw;
 pub use fontes::ibama::FonteIbama;
 pub use fontes::ibge::{
@@ -111,6 +112,7 @@ pub fn catalogo() -> Vec<Box<dyn FonteDeDados>> {
         Box::new(FonteEmendas),
         Box::new(FonteEnergia),
         Box::new(FonteFao),
+        Box::new(FonteFipeZap),
         Box::new(FonteIpeadata),
         Box::new(FonteIpsBrasil),
         Box::new(FonteMacroIntl),
@@ -177,5 +179,23 @@ mod testes {
         let fontes = catalogo();
         let nomes: HashSet<_> = fontes.iter().map(|f| f.nome()).collect();
         assert_eq!(nomes.len(), fontes.len());
+    }
+
+    #[test]
+    fn fontes_anac_ips_mortalidade_e_cartoes_participam_de_todas() {
+        let incluidas: HashSet<_> = catalogo()
+            .into_iter()
+            .filter(|fonte| !fonte.sob_demanda())
+            .map(|fonte| fonte.nome().to_owned())
+            .collect();
+
+        for nome in [
+            "anac",
+            "ips-brasil",
+            "mortalidade-infantil",
+            "transparencia-cpgf",
+        ] {
+            assert!(incluidas.contains(nome), "{nome} deve participar de --todas");
+        }
     }
 }

@@ -13,6 +13,7 @@ pub mod datasus;
 pub mod emendas;
 pub mod energia;
 pub mod fao;
+pub mod fipezap;
 pub mod gfw;
 pub mod ibama;
 pub mod ibge;
