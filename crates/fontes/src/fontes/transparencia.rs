@@ -451,7 +451,15 @@ mod testes {
     #[test]
     fn tarefas_tem_etiquetas_para_filtros_e_recursos_por_programa() {
         let tarefas = FonteTransparenciaBeneficios.criar_tarefas();
-        let n_competencias = 258; // soma das competências de todos os programas
+        let n_competencias: usize = [
+            Programa::BolsaFamilia,
+            Programa::AuxilioBrasil,
+            Programa::NovoBolsaFamilia,
+            Programa::Bpc,
+        ]
+        .iter()
+        .map(|p| competencias(p.competencia_inicial(), p.competencia_final()).len())
+        .sum();
         assert_eq!(tarefas.len(), n_competencias * CODIGOS_UF.len());
         assert!(tarefas.iter().all(|t| {
             t.etiquetas.contains_key("programa")
@@ -479,6 +487,15 @@ mod testes {
             .iter()
             .filter(|t| t.etiquetas.get("uf").map(String::as_str) == Some("sp"))
             .collect();
-        assert_eq!(sp.len(), 258);
+        let n_competencias: usize = [
+            Programa::BolsaFamilia,
+            Programa::AuxilioBrasil,
+            Programa::NovoBolsaFamilia,
+            Programa::Bpc,
+        ]
+        .iter()
+        .map(|p| competencias(p.competencia_inicial(), p.competencia_final()).len())
+        .sum();
+        assert_eq!(sp.len(), n_competencias);
     }
 }

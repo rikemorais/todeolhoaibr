@@ -82,6 +82,8 @@ pub mod tarefa_ibge_localidades;
 pub mod tarefa_ibge_renda_per_capita;
 /// Tarefa que publica séries do Ipeadata na camada Silver.
 pub mod tarefa_ipeadata;
+/// Tarefa Silver para séries do Atlas da Violência (segurança pública).
+pub mod tarefa_seguranca_aviol;
 pub mod tarefa_senado;
 pub mod tarefa_senado_despesas;
 mod tarefa_senado_processos;
@@ -227,6 +229,7 @@ pub use tarefa_ibge_renda_per_capita::{
     TarefaDeSilverIbgeRendaPerCapita, publicar_ibge_renda_per_capita,
 };
 pub use tarefa_ipeadata::TarefaDeSilverIpeadata;
+pub use tarefa_seguranca_aviol::TarefaDeSilverSegurancaAviol;
 pub use tarefa_senado::{TarefaDeSilverSenadoParlamentares, publicar_senado_parlamentares};
 pub use tarefa_senado_despesas::{TarefaDeSilverSenadoDespesas, publicar_senado_despesas};
 pub use tarefa_senado_processos::{TarefaDeSilverSenadoProcessos, publicar_senado_processos};

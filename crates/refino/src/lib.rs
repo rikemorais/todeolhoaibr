@@ -44,6 +44,7 @@ pub use gold::resolvedor::{
 };
 pub use linhagem::{LeitorDeParteBronze, LoteBronze, OrigemParteBronze, ReferenciaLinhaBronze};
 pub use silver::TarefaDeSilverIpeadata;
+pub use silver::TarefaDeSilverSegurancaAviol;
 pub use silver::TarefaDeSilverSql;
 pub use silver::camara_deputados::esquema_camara_deputados;
 #[cfg(test)]
