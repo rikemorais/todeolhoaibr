@@ -4201,6 +4201,71 @@ async fn refinar_gold(
                 },
             ],
         },
+        ContratoGold {
+            fonte: "scorecard",
+            recurso: "cidades",
+            regra: "gold-scorecard-cidades-v1",
+            sql: include_str!("../../refino/sql/gold/scorecard_cidades.sql"),
+            simples: &[
+                EntradaSilver {
+                    fonte: "ibge",
+                    recurso: "municipios",
+                    nome_tabela: "ibge_municipios",
+                },
+                EntradaSilver {
+                    fonte: "ips-brasil",
+                    recurso: "tabela-dados/brasil",
+                    nome_tabela: "ips_brasil",
+                },
+                EntradaSilver {
+                    fonte: "fipezap",
+                    recurso: "preco-m2/cidades",
+                    nome_tabela: "fipezap",
+                },
+                EntradaSilver {
+                    fonte: "anac",
+                    recurso: "dados-estatisticos/etapa-basica",
+                    nome_tabela: "anac",
+                },
+            ],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "seguranca-aviol",
+                    prefixo_recurso: "atlas-violencia",
+                    nome_tabela: "seguranca_aviol",
+                },
+                EntradaSilverParticionada {
+                    fonte: "ibge",
+                    prefixo_recurso: "renda-per-capita",
+                    nome_tabela: "ibge_renda_per_capita",
+                },
+                EntradaSilverParticionada {
+                    fonte: "mortalidade-infantil",
+                    prefixo_recurso: "adh",
+                    nome_tabela: "mortalidade_infantil",
+                },
+                EntradaSilverParticionada {
+                    fonte: "snis-agua",
+                    prefixo_recurso: "agua",
+                    nome_tabela: "snis_agua",
+                },
+                EntradaSilverParticionada {
+                    fonte: "snis-esgoto",
+                    prefixo_recurso: "esgoto",
+                    nome_tabela: "snis_esgoto",
+                },
+                EntradaSilverParticionada {
+                    fonte: "salario-formal",
+                    prefixo_recurso: "cempre/pessoal-assalariado",
+                    nome_tabela: "pessoal_assalariado",
+                },
+                EntradaSilverParticionada {
+                    fonte: "salario-formal",
+                    prefixo_recurso: "cempre/salarios-remuneracoes",
+                    nome_tabela: "salarios_remuneracoes",
+                },
+            ],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
