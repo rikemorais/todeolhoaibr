@@ -49,15 +49,15 @@ renda AS (
 -- ANAC: total passageiros (ano mais recente)
 anac_agg AS (
     SELECT
-        UPPER(TRIM(municipio_origem)) AS municipio_upper,
+        UPPER(TRIM(aerodromo_origem)) AS municipio_upper,
         UPPER(TRIM(uf_origem)) AS uf_upper,
         ano,
         SUM(passageiros_pagos) AS passageiros_pagos
     FROM anac
-    WHERE natureza = 'Doméstica'
-      AND municipio_origem IS NOT NULL
+    WHERE natureza = 'DOMÉSTICA'
+      AND aerodromo_origem IS NOT NULL
       AND ano IS NOT NULL
-    GROUP BY municipio_origem, uf_origem, ano
+    GROUP BY aerodromo_origem, uf_origem, ano
 ),
 anac_recente AS (
     SELECT municipio_upper, uf_upper, passageiros_pagos
