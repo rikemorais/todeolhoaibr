@@ -36,10 +36,9 @@ use todeolho_refino::{
     TarefaDeSilverCamaraTramitacoes, TarefaDeSilverCamaraVotacoes, TarefaDeSilverCnpjEventos,
     TarefaDeSilverIbge, TarefaDeSilverIbgeLocalidades, TarefaDeSilverIbgeRendaPerCapita,
     TarefaDeSilverIpeadata, TarefaDeSilverSegurancaAviol, TarefaDeSilverSenadoDespesas,
-    TarefaDeSilverSenadoParlamentares,
-    TarefaDeSilverSenadoProcessos, TarefaDeSilverSenadoProcessosDetalhes,
-    TarefaDeSilverSenadoVotacoes, TarefaDeSilverSql, TarefaDeSilverTseBens,
-    TarefaDeSilverTseCandidaturas, TarefaDeSilverTseDespesasCandidatos2014,
+    TarefaDeSilverSenadoParlamentares, TarefaDeSilverSenadoProcessos,
+    TarefaDeSilverSenadoProcessosDetalhes, TarefaDeSilverSenadoVotacoes, TarefaDeSilverSql,
+    TarefaDeSilverTseBens, TarefaDeSilverTseCandidaturas, TarefaDeSilverTseDespesasCandidatos2014,
     TarefaDeSilverTseDespesasCandidatos2016, TarefaDeSilverTseDespesasComites2014,
     TarefaDeSilverTseDespesasContratadas, TarefaDeSilverTseDespesasContratadas2018,
     TarefaDeSilverTseDespesasContratadas2020, TarefaDeSilverTseDespesasContratadas2022,
@@ -1628,9 +1627,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                     eprintln!("Atenção: falha na reconciliação Silver Ipeadata: {erro:#}");
                 }
                 if let Err(erro) = refinar_seguranca_aviol_silver(None).await {
-                    eprintln!(
-                        "Atenção: falha na reconciliação Silver Segurança AVIOL: {erro:#}"
-                    );
+                    eprintln!("Atenção: falha na reconciliação Silver Segurança AVIOL: {erro:#}");
                 }
                 if let Err(erro) = refinar_ibge_renda_per_capita_silver(None, true, None).await {
                     eprintln!(
@@ -2977,10 +2974,9 @@ async fn passada_seguranca_aviol_silver(
 ) -> Result<bool> {
     let mut tarefas = Vec::new();
     for recurso in recursos_no_raw(raw_s3, item).await? {
-        let Some(snapshot) =
-            SnapshotBronze::vigente(bronze.as_ref(), "seguranca-aviol", &recurso)
-                .await
-                .context("não foi possível ler o snapshot Bronze Segurança AVIOL")?
+        let Some(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), "seguranca-aviol", &recurso)
+            .await
+            .context("não foi possível ler o snapshot Bronze Segurança AVIOL")?
         else {
             continue;
         };
