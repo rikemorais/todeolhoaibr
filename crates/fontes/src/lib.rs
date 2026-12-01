@@ -14,6 +14,7 @@ pub mod paginacao;
 use todeolho_nucleo::FonteDeDados;
 
 pub use fontes::ana::FonteAna;
+pub use fontes::anac::FonteAnac;
 pub use fontes::b3::FonteB3;
 pub use fontes::bcb::FonteBcb;
 pub use fontes::bolsas_globais::FonteBolsasGlobais;
@@ -80,6 +81,7 @@ pub use fontes::world_bank::FonteWorldBank;
 pub fn catalogo() -> Vec<Box<dyn FonteDeDados>> {
     vec![
         Box::new(FonteAna),
+        Box::new(FonteAnac),
         Box::new(FonteB3),
         Box::new(FonteIbge),
         Box::new(FonteIbgeDemografiaEmpresas),

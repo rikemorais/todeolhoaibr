@@ -694,6 +694,9 @@ async fn refinar(
         if fonte.as_deref() == Some("ana") {
             return refinar_ana_silver(intervalo).await;
         }
+        if fonte.as_deref() == Some("anac") {
+            return refinar_anac_silver(intervalo).await;
+        }
         if fonte.as_deref() == Some("b3") {
             return refinar_b3_silver(intervalo).await;
         }
@@ -1439,6 +1442,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             let world_bank = refinar_world_bank_silver(None).await?;
             let undp = refinar_undp_silver(None).await?;
             let ana = refinar_ana_silver(None).await?;
+            let anac = refinar_anac_silver(None).await?;
             let b3 = refinar_b3_silver(None).await?;
             let mapa_empresas = refinar_mapa_empresas_silver(None).await?;
             let mg = refinar_remuneracao_estadual_mg_silver(None).await?;
@@ -1485,6 +1489,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && world_bank
                 && undp
                 && ana
+                && anac
                 && b3
                 && mapa_empresas
                 && mg
@@ -1636,6 +1641,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 }
                 if let Err(erro) = refinar_mapa_empresas_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver Mapa de Empresas: {erro:#}");
+                }
+                if let Err(erro) = refinar_anac_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver ANAC: {erro:#}");
                 }
                 if let Err(erro) = refinar_conab_safras_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver CONAB safras: {erro:#}");
@@ -4092,6 +4100,18 @@ async fn refinar_gold(
                 nome_tabela: "seguranca_aviol",
             }],
         },
+        ContratoGold {
+            fonte: "anac",
+            recurso: "por-municipio",
+            regra: "gold-anac-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/anac_por_municipio.sql"),
+            simples: &[EntradaSilver {
+                fonte: "anac",
+                recurso: "dados-estatisticos/etapa-basica",
+                nome_tabela: "anac",
+            }],
+            particionadas: &[],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
@@ -4736,6 +4756,16 @@ async fn refinar_ana_silver(intervalo: Option<u64>) -> Result<bool> {
         "ana",
         "ana-estacao-v1",
         include_str!("../../refino/sql/silver/ana.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_anac_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "anac",
+        "anac-etapa-basica-v1",
+        include_str!("../../refino/sql/silver/anac_demanda_oferta.sql"),
         intervalo,
     )
     .await

@@ -42,6 +42,13 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             prefixo_recurso: "movimentacao/",
             cria_decodificador: || Arc::new(DecodificadorMapaEmpresas),
         },
+        // ANAC: Dados Estatísticos do Transporte Aéreo (CSV grande, `;`).
+        FonteDeRefino {
+            nome: "anac",
+            fonte_raw: "anac",
+            prefixo_recurso: "dados-estatisticos/",
+            cria_decodificador: || Arc::new(DecodificadorCsv::novo("etapa-basica", b';', 0)),
+        },
         // CEAP da Câmara: ZIP com um CSV anual (`;`).
         FonteDeRefino {
             nome: "camara-despesas",
