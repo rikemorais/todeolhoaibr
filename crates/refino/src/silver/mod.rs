@@ -1,6 +1,7 @@
 //! Transformadores Silver por contrato de tabela.
 
 pub mod ana;
+pub mod anac;
 pub mod b3;
 pub mod bcb;
 pub mod camara_deputados;

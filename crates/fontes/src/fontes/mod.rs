@@ -1,4 +1,5 @@
 pub mod ana;
+pub mod anac;
 pub mod b3;
 pub mod bcb;
 pub mod bolsas_globais;
