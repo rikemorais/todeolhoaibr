@@ -45,6 +45,7 @@ pub use fontes::ips_brasil::FonteIpsBrasil;
 pub use fontes::macro_intl::FonteMacroIntl;
 pub use fontes::mapa_empresas::FonteMapaEmpresas;
 pub use fontes::mapbiomas::FonteMapBiomas;
+pub use fontes::mortalidade_infantil::FonteMortalidadeInfantil;
 pub use fontes::previdencia::FontePrevidencia;
 pub use fontes::remuneracao_estadual_go::FonteRemuneracaoEstadualGo;
 pub use fontes::remuneracao_estadual_mg::FonteRemuneracaoEstadualMg;
@@ -112,6 +113,7 @@ pub fn catalogo() -> Vec<Box<dyn FonteDeDados>> {
         Box::new(FonteIpeadata),
         Box::new(FonteIpsBrasil),
         Box::new(FonteMacroIntl),
+        Box::new(FonteMortalidadeInfantil),
         Box::new(FonteCamara),
         Box::new(FonteCamaraDespesas),
         Box::new(FonteCamaraTramitacoes),

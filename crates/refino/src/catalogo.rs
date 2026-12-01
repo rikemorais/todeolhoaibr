@@ -170,6 +170,13 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             prefixo_recurso: "tabela-dados/",
             cria_decodificador: || Arc::new(DecodificadorCsv::novo("brasil", b',', 0)),
         },
+        // Mortalidade infantil (Atlas DH / Ipeadata OData).
+        FonteDeRefino {
+            nome: "mortalidade-infantil",
+            fonte_raw: "mortalidade-infantil",
+            prefixo_recurso: "adh/",
+            cria_decodificador: || Arc::new(DecodificadorJson::com_caminho("adh", &["value"])),
+        },
         // Ipeadata (OData): registros sob a chave `value`.
         FonteDeRefino {
             nome: "ipeadata",
