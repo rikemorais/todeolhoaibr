@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["natalidade_mortalidade_porte","natalidade_mortalidade_uf","sobrevivencia_porte","sobrevivencia_uf"]};
