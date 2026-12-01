@@ -170,6 +170,15 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             prefixo_recurso: "tabela-dados/",
             cria_decodificador: || Arc::new(DecodificadorCsv::novo("brasil", b',', 0)),
         },
+        // Salário formal (IBGE CEMPRE): resultado por município sob `[0].res`.
+        FonteDeRefino {
+            nome: "salario-formal",
+            fonte_raw: "salario-formal",
+            prefixo_recurso: "cempre/",
+            cria_decodificador: || {
+                Arc::new(DecodificadorJson::com_caminho("cempre", &["0", "res"]))
+            },
+        },
         // Mortalidade infantil (Atlas DH / Ipeadata OData).
         FonteDeRefino {
             nome: "mortalidade-infantil",

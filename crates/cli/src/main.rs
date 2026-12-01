@@ -724,6 +724,9 @@ async fn refinar(
         if fonte.as_deref() == Some("mortalidade-infantil") {
             return refinar_mortalidade_infantil_silver(intervalo).await;
         }
+        if fonte.as_deref() == Some("salario-formal") {
+            return refinar_salario_formal_silver(intervalo).await;
+        }
         if fonte.as_deref() == Some("siconfi-dca") {
             return refinar_siconfi_dca_silver(intervalo).await;
         }
@@ -1462,6 +1465,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             let incra = refinar_incra_assentamentos_silver(None).await?;
             let ips_brasil = refinar_ips_brasil_silver(None).await?;
             let mortalidade = refinar_mortalidade_infantil_silver(None).await?;
+            let salario = refinar_salario_formal_silver(None).await?;
             let siconfi_dca = refinar_siconfi_dca_silver(None).await?;
             let siconfi_entes = refinar_siconfi_entes_silver(None).await?;
             let siconfi_rgf = refinar_siconfi_rgf_silver(None).await?;
@@ -1511,6 +1515,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && incra
                 && ips_brasil
                 && mortalidade
+                && salario
                 && siconfi_dca
                 && siconfi_entes
                 && siconfi_rgf
@@ -1676,6 +1681,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                     eprintln!(
                         "Atenção: falha na reconciliação Silver mortalidade infantil: {erro:#}"
                     );
+                }
+                if let Err(erro) = refinar_salario_formal_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver salário formal: {erro:#}");
                 }
                 if let Err(erro) = refinar_siconfi_dca_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver SICONFI DCA: {erro:#}");
@@ -4154,6 +4162,25 @@ async fn refinar_gold(
                 nome_tabela: "mortalidade_infantil",
             }],
         },
+        ContratoGold {
+            fonte: "salario-formal",
+            recurso: "por-municipio",
+            regra: "gold-salario-formal-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/salario_formal_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[
+                EntradaSilverParticionada {
+                    fonte: "salario-formal",
+                    prefixo_recurso: "cempre/pessoal-assalariado",
+                    nome_tabela: "pessoal_assalariado",
+                },
+                EntradaSilverParticionada {
+                    fonte: "salario-formal",
+                    prefixo_recurso: "cempre/salarios-remuneracoes",
+                    nome_tabela: "salarios_remuneracoes",
+                },
+            ],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
@@ -5252,6 +5279,16 @@ async fn refinar_mortalidade_infantil_silver(intervalo: Option<u64>) -> Result<b
         "mortalidade-infantil",
         "mortalidade-infantil-adh-v1",
         include_str!("../../refino/sql/silver/mortalidade_infantil.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_salario_formal_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "salario-formal",
+        "salario-formal-cempre-v1",
+        include_str!("../../refino/sql/silver/salario_formal.sql"),
         intervalo,
     )
     .await
