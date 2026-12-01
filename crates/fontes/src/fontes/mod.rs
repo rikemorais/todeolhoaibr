@@ -25,6 +25,7 @@ pub mod ips_brasil;
 pub mod macro_intl;
 pub mod mapa_empresas;
 pub mod mapbiomas;
+pub mod mortalidade_infantil;
 pub mod previdencia;
 pub mod remuneracao_estadual_go;
 pub mod remuneracao_estadual_mg;

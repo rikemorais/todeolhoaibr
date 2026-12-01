@@ -47,6 +47,7 @@ pub mod ipeadata;
 pub mod ips_brasil;
 /// Contrato Silver para as estatísticas mensais do Mapa de Empresas por UF.
 pub mod mapa_empresas;
+pub mod mortalidade_infantil;
 mod publicacao;
 pub mod remuneracao_estadual_go;
 pub mod remuneracao_estadual_mg;
