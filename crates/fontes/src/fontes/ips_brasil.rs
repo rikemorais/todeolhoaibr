@@ -26,10 +26,6 @@ impl FonteDeDados for FonteIpsBrasil {
         "IPS Brasil — Índice de Progresso Social por município (CSV, Imazon)"
     }
 
-    fn sob_demanda(&self) -> bool {
-        true
-    }
-
     fn perfil_http(&self) -> PerfilHttp {
         PerfilHttp {
             redirecionamento: todeolho_nucleo::RedirecionamentoHttp::Seguir,
@@ -62,11 +58,6 @@ mod testes {
     fn gera_uma_tarefa() {
         let tarefas = FonteIpsBrasil.criar_tarefas();
         assert_eq!(tarefas.len(), 1);
-    }
-
-    #[test]
-    fn e_sob_demanda() {
-        assert!(FonteIpsBrasil.sob_demanda());
     }
 
     #[test]

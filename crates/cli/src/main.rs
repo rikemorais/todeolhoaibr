@@ -715,6 +715,9 @@ async fn refinar(
         if fonte.as_deref() == Some("cvm-itr") {
             return refinar_cvm_itr_silver(intervalo).await;
         }
+        if fonte.as_deref() == Some("fipezap") {
+            return refinar_fipezap_silver(intervalo).await;
+        }
         if fonte.as_deref() == Some("incra-assentamentos") {
             return refinar_incra_assentamentos_silver(intervalo).await;
         }
@@ -1462,6 +1465,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             let conab_safras = refinar_conab_safras_silver(None).await?;
             let cvm_dfp = refinar_cvm_dfp_silver(None).await?;
             let cvm_itr = refinar_cvm_itr_silver(None).await?;
+            let fipezap = refinar_fipezap_silver(None).await?;
             let incra = refinar_incra_assentamentos_silver(None).await?;
             let ips_brasil = refinar_ips_brasil_silver(None).await?;
             let mortalidade = refinar_mortalidade_infantil_silver(None).await?;
@@ -1512,6 +1516,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && conab_safras
                 && cvm_dfp
                 && cvm_itr
+                && fipezap
                 && incra
                 && ips_brasil
                 && mortalidade
@@ -1668,6 +1673,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 }
                 if let Err(erro) = refinar_cvm_itr_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver CVM ITR: {erro:#}");
+                }
+                if let Err(erro) = refinar_fipezap_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver FipeZAP: {erro:#}");
                 }
                 if let Err(erro) = refinar_incra_assentamentos_silver(None).await {
                     eprintln!(
@@ -4151,6 +4159,18 @@ async fn refinar_gold(
             particionadas: &[],
         },
         ContratoGold {
+            fonte: "fipezap",
+            recurso: "por-cidade",
+            regra: "gold-fipezap-por-cidade-v1",
+            sql: include_str!("../../refino/sql/gold/fipezap_por_cidade.sql"),
+            simples: &[EntradaSilver {
+                fonte: "fipezap",
+                recurso: "preco-m2/cidades",
+                nome_tabela: "fipezap",
+            }],
+            particionadas: &[],
+        },
+        ContratoGold {
             fonte: "mortalidade-infantil",
             recurso: "por-municipio",
             regra: "gold-mortalidade-infantil-por-municipio-v1",
@@ -5259,6 +5279,16 @@ async fn refinar_incra_assentamentos_silver(intervalo: Option<u64>) -> Result<bo
         "incra-assentamentos",
         "incra-assentamentos-projetos-v1",
         include_str!("../../refino/sql/silver/incra_assentamentos.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_fipezap_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "fipezap",
+        todeolho_refino::silver::fipezap::REGRA,
+        todeolho_refino::silver::fipezap::SQL,
         intervalo,
     )
     .await

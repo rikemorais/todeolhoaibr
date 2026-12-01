@@ -30,10 +30,6 @@ impl FonteDeDados for FonteAnac {
         "ANAC — Dados Estatísticos do Transporte Aéreo (microdados por etapa de voo, CSV)"
     }
 
-    fn sob_demanda(&self) -> bool {
-        true
-    }
-
     fn perfil_http(&self) -> PerfilHttp {
         PerfilHttp {
             redirecionamento: todeolho_nucleo::RedirecionamentoHttp::Seguir,
@@ -66,11 +62,6 @@ mod testes {
     fn gera_uma_tarefa() {
         let tarefas = FonteAnac.criar_tarefas();
         assert_eq!(tarefas.len(), 1);
-    }
-
-    #[test]
-    fn e_sob_demanda() {
-        assert!(FonteAnac.sob_demanda());
     }
 
     #[test]

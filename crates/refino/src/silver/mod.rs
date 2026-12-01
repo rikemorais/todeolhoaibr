@@ -31,6 +31,7 @@ pub mod cvm_dfp;
 pub mod cvm_itr;
 /// Contratos SQL Silver para os dois conjuntos de emendas parlamentares.
 pub mod emendas;
+pub mod fipezap;
 pub mod ibge_agregados;
 /// Contratos Silver para demografia de empresas (IBGE / SIDRA).
 pub mod ibge_demografia;

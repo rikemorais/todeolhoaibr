@@ -103,10 +103,6 @@ impl FonteDeDados for FonteTransparenciaCpgf {
         "Portal da Transparência — cartão de pagamento do governo federal (CPGF/CPCC/CPDC) por competência"
     }
 
-    fn sob_demanda(&self) -> bool {
-        true
-    }
-
     fn usar_tls_nativo(&self) -> bool {
         true
     }
@@ -203,9 +199,8 @@ mod testes {
     }
 
     #[test]
-    fn fonte_exige_credencial_e_e_sob_demanda() {
+    fn fonte_exige_credencial() {
         let fonte = FonteTransparenciaCpgf;
-        assert!(fonte.sob_demanda());
         assert_eq!(fonte.nome(), NOME);
         let perfil = fonte.perfil_http();
         let credencial = perfil.credencial.unwrap();

@@ -186,6 +186,13 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             prefixo_recurso: "adh/",
             cria_decodificador: || Arc::new(DecodificadorJson::com_caminho("adh", &["value"])),
         },
+        // FipeZAP — preço médio de locação R$/m² por cidade (array raiz).
+        FonteDeRefino {
+            nome: "fipezap",
+            fonte_raw: "fipezap",
+            prefixo_recurso: "preco-m2/",
+            cria_decodificador: || Arc::new(DecodificadorJson::novo("fipezap")),
+        },
         // Ipeadata (OData): registros sob a chave `value`.
         FonteDeRefino {
             nome: "ipeadata",

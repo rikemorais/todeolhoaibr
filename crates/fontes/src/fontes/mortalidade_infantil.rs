@@ -46,10 +46,6 @@ impl FonteDeDados for FonteMortalidadeInfantil {
         "Mortalidade infantil por município — Atlas do Desenvolvimento Humano (Ipeadata)"
     }
 
-    fn sob_demanda(&self) -> bool {
-        true
-    }
-
     fn perfil_http(&self) -> PerfilHttp {
         PerfilHttp {
             redirecionamento: todeolho_nucleo::RedirecionamentoHttp::Seguir,
@@ -86,11 +82,6 @@ mod testes {
     #[test]
     fn gera_duas_tarefas() {
         assert_eq!(FonteMortalidadeInfantil.criar_tarefas().len(), 2);
-    }
-
-    #[test]
-    fn e_sob_demanda() {
-        assert!(FonteMortalidadeInfantil.sob_demanda());
     }
 
     #[test]
