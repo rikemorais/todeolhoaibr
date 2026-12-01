@@ -52,6 +52,7 @@ mod publicacao;
 pub mod remuneracao_estadual_go;
 pub mod remuneracao_estadual_mg;
 pub mod remuneracao_municipal_tce_ce;
+pub mod salario_formal;
 pub mod senado_despesas;
 pub mod senado_parlamentares;
 /// Contrato Silver para o catálogo anual de processos legislativos do Senado.
