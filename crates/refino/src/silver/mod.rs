@@ -44,6 +44,7 @@ pub mod ibge_renda_per_capita;
 pub mod incra_assentamentos;
 /// Esquema Silver para as séries históricas do Ipeadata.
 pub mod ipeadata;
+pub mod ips_brasil;
 /// Contrato Silver para as estatísticas mensais do Mapa de Empresas por UF.
 pub mod mapa_empresas;
 mod publicacao;

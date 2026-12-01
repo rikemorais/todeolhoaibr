@@ -718,6 +718,9 @@ async fn refinar(
         if fonte.as_deref() == Some("incra-assentamentos") {
             return refinar_incra_assentamentos_silver(intervalo).await;
         }
+        if fonte.as_deref() == Some("ips-brasil") {
+            return refinar_ips_brasil_silver(intervalo).await;
+        }
         if fonte.as_deref() == Some("siconfi-dca") {
             return refinar_siconfi_dca_silver(intervalo).await;
         }
@@ -1454,6 +1457,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             let cvm_dfp = refinar_cvm_dfp_silver(None).await?;
             let cvm_itr = refinar_cvm_itr_silver(None).await?;
             let incra = refinar_incra_assentamentos_silver(None).await?;
+            let ips_brasil = refinar_ips_brasil_silver(None).await?;
             let siconfi_dca = refinar_siconfi_dca_silver(None).await?;
             let siconfi_entes = refinar_siconfi_entes_silver(None).await?;
             let siconfi_rgf = refinar_siconfi_rgf_silver(None).await?;
@@ -1501,6 +1505,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && cvm_dfp
                 && cvm_itr
                 && incra
+                && ips_brasil
                 && siconfi_dca
                 && siconfi_entes
                 && siconfi_rgf
@@ -1658,6 +1663,9 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                     eprintln!(
                         "Atenção: falha na reconciliação Silver INCRA assentamentos: {erro:#}"
                     );
+                }
+                if let Err(erro) = refinar_ips_brasil_silver(None).await {
+                    eprintln!("Atenção: falha na reconciliação Silver IPS Brasil: {erro:#}");
                 }
                 if let Err(erro) = refinar_siconfi_dca_silver(None).await {
                     eprintln!("Atenção: falha na reconciliação Silver SICONFI DCA: {erro:#}");
@@ -4112,6 +4120,18 @@ async fn refinar_gold(
             }],
             particionadas: &[],
         },
+        ContratoGold {
+            fonte: "ips",
+            recurso: "por-municipio",
+            regra: "gold-ips-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/ips_por_municipio.sql"),
+            simples: &[EntradaSilver {
+                fonte: "ips-brasil",
+                recurso: "tabela-dados/brasil",
+                nome_tabela: "ips_brasil",
+            }],
+            particionadas: &[],
+        },
     ];
 
     let id_execucao = Uuid::new_v4().to_string();
@@ -5190,6 +5210,16 @@ async fn refinar_incra_assentamentos_silver(intervalo: Option<u64>) -> Result<bo
         "incra-assentamentos",
         "incra-assentamentos-projetos-v1",
         include_str!("../../refino/sql/silver/incra_assentamentos.sql"),
+        intervalo,
+    )
+    .await
+}
+
+async fn refinar_ips_brasil_silver(intervalo: Option<u64>) -> Result<bool> {
+    refinar_fonte_silver(
+        "ips-brasil",
+        "ips-brasil-v1",
+        include_str!("../../refino/sql/silver/ips_brasil.sql"),
         intervalo,
     )
     .await
