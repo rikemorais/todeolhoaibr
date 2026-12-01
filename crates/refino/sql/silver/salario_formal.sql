@@ -1,12 +1,13 @@
 SELECT
     TRIM("localidade") AS codigo_municipio,
-    json_keys(CAST("res" AS JSON))[1] AS ano,
+    regexp_replace("res", '^\{"([0-9]{4})":.*$', '$1') AS ano,
     TRY_CAST(
-        json_extract_string(
-            CAST("res" AS JSON),
-            '$.' || json_keys(CAST("res" AS JSON))[1]
-        ) AS BIGINT
-    ) AS valor
+        regexp_replace("res", '^\{"[0-9]{4}":"?([0-9]+)"?\}$', '$1')
+        AS BIGINT
+    ) AS valor,
+    _tdoa_origem_manifesto,
+    _tdoa_origem_parte,
+    _tdoa_origem_ordinal
 FROM bronze
 WHERE "localidade" IS NOT NULL
   AND "res" IS NOT NULL
