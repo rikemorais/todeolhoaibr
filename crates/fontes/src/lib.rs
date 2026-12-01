@@ -41,6 +41,7 @@ pub use fontes::incra::FonteIncra;
 pub use fontes::inep::FonteInep;
 pub use fontes::inpe::FonteInpe;
 pub use fontes::ipeadata::FonteIpeadata;
+pub use fontes::ips_brasil::FonteIpsBrasil;
 pub use fontes::macro_intl::FonteMacroIntl;
 pub use fontes::mapa_empresas::FonteMapaEmpresas;
 pub use fontes::mapbiomas::FonteMapBiomas;
@@ -109,6 +110,7 @@ pub fn catalogo() -> Vec<Box<dyn FonteDeDados>> {
         Box::new(FonteEnergia),
         Box::new(FonteFao),
         Box::new(FonteIpeadata),
+        Box::new(FonteIpsBrasil),
         Box::new(FonteMacroIntl),
         Box::new(FonteCamara),
         Box::new(FonteCamaraDespesas),

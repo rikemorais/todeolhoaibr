@@ -21,6 +21,7 @@ pub mod incra;
 pub mod inep;
 pub mod inpe;
 pub mod ipeadata;
+pub mod ips_brasil;
 pub mod macro_intl;
 pub mod mapa_empresas;
 pub mod mapbiomas;

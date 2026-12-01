@@ -163,6 +163,13 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
                 Arc::new(DecodificadorCsv::novo_windows1252("comercio_mun", b';', 0))
             },
         },
+        // IPS Brasil: Índice de Progresso Social por município (CSV, `,`).
+        FonteDeRefino {
+            nome: "ips-brasil",
+            fonte_raw: "ips-brasil",
+            prefixo_recurso: "tabela-dados/",
+            cria_decodificador: || Arc::new(DecodificadorCsv::novo("brasil", b',', 0)),
+        },
         // Ipeadata (OData): registros sob a chave `value`.
         FonteDeRefino {
             nome: "ipeadata",
