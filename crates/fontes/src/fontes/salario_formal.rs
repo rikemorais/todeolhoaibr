@@ -38,6 +38,7 @@ fn url(indicador_id: u32, ano: u16) -> String {
     format!("{BASE}/{ano}/indicadores/{indicador_id}/resultados/N6")
 }
 
+/// Salário formal médio por município — IBGE CEMPRE.
 pub struct FonteSalarioFormal;
 
 impl FonteDeDados for FonteSalarioFormal {
