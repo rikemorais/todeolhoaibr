@@ -35,7 +35,8 @@ use todeolho_refino::{
     TarefaDeSilverCamaraDespesas, TarefaDeSilverCamaraLegislaturas, TarefaDeSilverCamaraPartidos,
     TarefaDeSilverCamaraTramitacoes, TarefaDeSilverCamaraVotacoes, TarefaDeSilverCnpjEventos,
     TarefaDeSilverIbge, TarefaDeSilverIbgeLocalidades, TarefaDeSilverIbgeRendaPerCapita,
-    TarefaDeSilverIpeadata, TarefaDeSilverSenadoDespesas, TarefaDeSilverSenadoParlamentares,
+    TarefaDeSilverIpeadata, TarefaDeSilverSegurancaAviol, TarefaDeSilverSenadoDespesas,
+    TarefaDeSilverSenadoParlamentares,
     TarefaDeSilverSenadoProcessos, TarefaDeSilverSenadoProcessosDetalhes,
     TarefaDeSilverSenadoVotacoes, TarefaDeSilverSql, TarefaDeSilverTseBens,
     TarefaDeSilverTseCandidaturas, TarefaDeSilverTseDespesasCandidatos2014,
@@ -681,6 +682,9 @@ async fn refinar(
         }
         if fonte.as_deref() == Some("ipeadata") {
             return refinar_ipeadata_silver(fonte, todas, intervalo).await;
+        }
+        if fonte.as_deref() == Some("seguranca-aviol") {
+            return refinar_seguranca_aviol_silver(intervalo).await;
         }
         if fonte.as_deref() == Some("world-bank") {
             return refinar_world_bank_silver(intervalo).await;
@@ -1430,6 +1434,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
             )
             .await?;
             let ipeadata = refinar_ipeadata_silver(Some("ipeadata".into()), false, None).await?;
+            let seguranca_aviol = refinar_seguranca_aviol_silver(None).await?;
             let ibge_renda_per_capita =
                 refinar_ibge_renda_per_capita_silver(None, true, None).await?;
             let world_bank = refinar_world_bank_silver(None).await?;
@@ -1476,6 +1481,7 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                 && ibge_estados
                 && ibge_municipios
                 && ipeadata
+                && seguranca_aviol
                 && ibge_renda_per_capita
                 && world_bank
                 && undp
@@ -1620,6 +1626,11 @@ async fn refinar_todas_silver(intervalo: Option<u64>) -> Result<bool> {
                     refinar_ipeadata_silver(Some("ipeadata".into()), false, None).await
                 {
                     eprintln!("Atenção: falha na reconciliação Silver Ipeadata: {erro:#}");
+                }
+                if let Err(erro) = refinar_seguranca_aviol_silver(None).await {
+                    eprintln!(
+                        "Atenção: falha na reconciliação Silver Segurança AVIOL: {erro:#}"
+                    );
                 }
                 if let Err(erro) = refinar_ibge_renda_per_capita_silver(None, true, None).await {
                     eprintln!(
@@ -2925,6 +2936,110 @@ async fn passada_ipeadata_silver(
     Ok(relatorio.sucesso())
 }
 
+async fn refinar_seguranca_aviol_silver(intervalo: Option<u64>) -> Result<bool> {
+    let catalogo = catalogo_refino();
+    let item = catalogo
+        .iter()
+        .find(|f| f.nome == "seguranca-aviol")
+        .context("fonte seguranca-aviol não encontrada no catálogo")?;
+    let raw_s3 = ArmazenamentoS3::novo(configuracao_s3("raw")?)?;
+    let bronze: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("bronze")?)?);
+    let silver: Arc<dyn ArmazenamentoRaw> =
+        Arc::new(ArmazenamentoS3::novo(configuracao_s3("silver")?)?);
+    bronze.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+    silver.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+
+    match intervalo.filter(|s| *s > 0) {
+        None => passada_seguranca_aviol_silver(item, &raw_s3, &bronze, &silver, false).await,
+        Some(segundos) => {
+            println!(
+                "Agendador Silver Segurança AVIOL: reconciliando a cada {segundos}s. Ctrl+C para sair."
+            );
+            loop {
+                if let Err(erro) =
+                    passada_seguranca_aviol_silver(item, &raw_s3, &bronze, &silver, true).await
+                {
+                    eprintln!("Atenção: falha na reconciliação Silver Segurança AVIOL: {erro:#}");
+                }
+                tokio::time::sleep(Duration::from_secs(segundos)).await;
+            }
+        }
+    }
+}
+
+async fn passada_seguranca_aviol_silver(
+    item: &FonteDeRefino,
+    raw_s3: &ArmazenamentoS3,
+    bronze: &Arc<dyn ArmazenamentoRaw>,
+    silver: &Arc<dyn ArmazenamentoRaw>,
+    somente_pendentes: bool,
+) -> Result<bool> {
+    let mut tarefas = Vec::new();
+    for recurso in recursos_no_raw(raw_s3, item).await? {
+        let Some(snapshot) =
+            SnapshotBronze::vigente(bronze.as_ref(), "seguranca-aviol", &recurso)
+                .await
+                .context("não foi possível ler o snapshot Bronze Segurança AVIOL")?
+        else {
+            continue;
+        };
+        let tarefa =
+            TarefaDeSilverSegurancaAviol::nova(Arc::clone(bronze), Arc::new(snapshot), &recurso);
+        if somente_pendentes && !tarefa.pendente(silver.as_ref()).await? {
+            continue;
+        }
+        tarefas.push(TarefaPlanejada::nova(tarefa));
+    }
+    if tarefas.is_empty() {
+        println!("Nada a refinar na Silver Segurança AVIOL (em dia ou não ingerido).");
+        return Ok(true);
+    }
+    let iniciada_em = Utc::now();
+    let contexto = ContextoDeExecucao {
+        id_execucao: format!(
+            "{}-{}",
+            iniciada_em.format("%Y%m%dT%H%M%SZ"),
+            Uuid::new_v4().simple()
+        ),
+        iniciada_em,
+        armazenamento: Arc::clone(silver),
+        http: Arc::new(ClienteHttpComRetentativas::novo(
+            PoliticaDeRetentativas::default(),
+        )?),
+        progresso: None,
+    };
+    let dag = DagDeIngestao::construir("seguranca-aviol", tarefas)?;
+    let historico = Arc::new(historico()?);
+    historico.preparar().await.context(ERRO_DE_ARMAZENAMENTO)?;
+    let registrador = Arc::new(
+        RegistradorDeExecucao::novo(
+            RegistroDeExecucao::novo(
+                &contexto.id_execucao,
+                Camada::Silver,
+                iniciada_em,
+                std::slice::from_ref(&dag),
+            )?,
+            historico.clone(),
+        )
+        .com_sinalizador(historico),
+    );
+    let cancelamento = registrador.token_de_cancelamento();
+    registrador.publicar().await;
+    tokio::spawn({
+        let registrador = Arc::clone(&registrador);
+        async move { registrador.manter_batimento().await }
+    });
+    let executor = ExecutorDeDag::novo(concorrencia()?);
+    let relatorio = executor
+        .executar_com_cancelamento(&dag, &contexto, registrador.as_ref(), cancelamento.clone())
+        .await?;
+    imprimir(&relatorio);
+    registrador.concluir().await;
+    println!("\nexecução Silver: {}", contexto.id_execucao);
+    Ok(relatorio.sucesso())
+}
+
 /// Resolve quais fontes do catálogo de refino serão processadas.
 fn fontes_de_refino(fonte: Option<String>, todas: bool) -> Result<Vec<FonteDeRefino>> {
     match (fonte, todas) {
@@ -3967,6 +4082,18 @@ async fn refinar_gold(
                 fonte: "transparencia-servidores-ativos",
                 prefixo_recurso: "servidores-ativos",
                 nome_tabela: "servidores_ativos",
+            }],
+        },
+        ContratoGold {
+            fonte: "seguranca",
+            recurso: "por-municipio",
+            regra: "gold-seguranca-por-municipio-v1",
+            sql: include_str!("../../refino/sql/gold/seguranca_por_municipio.sql"),
+            simples: &[],
+            particionadas: &[EntradaSilverParticionada {
+                fonte: "seguranca-aviol",
+                prefixo_recurso: "atlas-violencia",
+                nome_tabela: "seguranca_aviol",
             }],
         },
     ];
