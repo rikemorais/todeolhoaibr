@@ -10,9 +10,10 @@ WITH origem AS (
         _tdoa_origem_manifesto,
         _tdoa_origem_parte,
         _tdoa_origem_ordinal,
-        COUNT(*) OVER (
+        ROW_NUMBER() OVER (
             PARTITION BY TRIM("SERCODIGO"), TRIM("TERCODIGO"), TRIM("VALDATA")
-        ) AS ocorrencias
+            ORDER BY _tdoa_origem_manifesto, _tdoa_origem_parte, _tdoa_origem_ordinal
+        ) AS rn
     FROM bronze
 )
 SELECT
@@ -44,5 +45,5 @@ WHERE tdoa_assert_true_named(
     serie IS NOT NULL AND serie <> '', 'serie_obrigatoria')
   AND tdoa_assert_true_named(
     territorio IS NOT NULL AND territorio <> '', 'territorio_obrigatorio')
-  AND tdoa_assert_true_named(ocorrencias = 1, 'chave_unica')
+  AND rn = 1
 ORDER BY _tdoa_origem_manifesto, _tdoa_origem_parte, _tdoa_origem_ordinal

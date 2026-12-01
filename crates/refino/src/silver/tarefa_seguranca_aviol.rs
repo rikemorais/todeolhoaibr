@@ -6,10 +6,10 @@ use todeolho_nucleo::{
 };
 
 use super::ipeadata::esquema_ipeadata;
-use super::publicacao::{ConfiguracaoDePublicacao, publicar_transformacao_sql};
+use super::publicacao::{ConfiguracaoDePublicacao, publicar_transformacao_sql_com_fonte_bronze};
 use crate::{SnapshotBronze, executor_sql::ConfiguracaoExecutorSql};
 
-const REGRA: &str = "seguranca-aviol-observacao-v1";
+const REGRA: &str = "seguranca-aviol-observacao-v2";
 const SQL: &str = include_str!("../../sql/silver/seguranca_atlas_violencia.sql");
 
 /// Publica séries do Atlas da Violência (Ipea) a partir de snapshots Bronze.
@@ -53,10 +53,11 @@ impl Tarefa for TarefaDeSilverSegurancaAviol {
         &self,
         contexto: &ContextoDeExecucao,
     ) -> Result<ResumoDaTarefa, ErroDeIngestao> {
-        publicar_transformacao_sql(
+        publicar_transformacao_sql_com_fonte_bronze(
             self.bronze.as_ref(),
             contexto.armazenamento.as_ref(),
             &self.snapshot,
+            "seguranca",
             ConfiguracaoDePublicacao {
                 fonte: "seguranca-aviol",
                 recurso: &self.recurso,
@@ -88,6 +89,7 @@ mod testes {
     use tokio::io::{AsyncRead, AsyncReadExt};
 
     use super::*;
+    use crate::silver::publicacao::publicar_transformacao_sql;
 
     const TIPO_PARQUET: &str = "application/vnd.apache.parquet";
 

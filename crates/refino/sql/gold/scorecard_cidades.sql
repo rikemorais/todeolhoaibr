@@ -88,7 +88,7 @@ mort AS (
 ),
 -- Saneamento: ano mais recente
 san AS (
-    SELECT codigo_municipio_ibge, pct_cobertura_agua, pct_cobertura_esgoto
+    SELECT a.codigo_municipio_ibge, pct_cobertura_agua, pct_cobertura_esgoto
     FROM (
         SELECT
             CAST("cod_IBGE" AS INT) AS codigo_municipio_ibge,

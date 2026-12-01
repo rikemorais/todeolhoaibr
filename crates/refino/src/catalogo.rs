@@ -47,7 +47,9 @@ pub fn catalogo_refino() -> Vec<FonteDeRefino> {
             nome: "anac",
             fonte_raw: "anac",
             prefixo_recurso: "dados-estatisticos/",
-            cria_decodificador: || Arc::new(DecodificadorCsv::novo("etapa-basica", b';', 1)),
+            cria_decodificador: || {
+                Arc::new(DecodificadorCsv::novo("etapa-basica", b';', 1).com_versao("v2-skip1"))
+            },
         },
         // CEAP da Câmara: ZIP com um CSV anual (`;`).
         FonteDeRefino {
