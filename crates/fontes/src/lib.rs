@@ -195,7 +195,10 @@ mod testes {
             "mortalidade-infantil",
             "transparencia-cpgf",
         ] {
-            assert!(incluidas.contains(nome), "{nome} deve participar de --todas");
+            assert!(
+                incluidas.contains(nome),
+                "{nome} deve participar de --todas"
+            );
         }
     }
 }
