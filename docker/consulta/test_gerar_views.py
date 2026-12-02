@@ -145,5 +145,18 @@ class TesteRelatorioQualidade(unittest.TestCase):
         self.assertEqual(GERADOR.citar_identificador('campo"externo'), '"campo""externo"')
 
 
+class TesteViewsComputadas(unittest.TestCase):
+    def test_views_computadas_carregadas_do_modulo(self) -> None:
+        self.assertIsInstance(GERADOR.VIEWS_COMPUTADAS, list)
+        nomes = [v["nome"] for v in GERADOR.VIEWS_COMPUTADAS]
+        self.assertIn("gold_municipio_completo", nomes)
+
+    def test_view_computada_exige_dependencias(self) -> None:
+        spec = GERADOR.VIEWS_COMPUTADAS[0]
+        self.assertTrue(len(spec["dependencias"]) > 0)
+        for dep in spec["dependencias"]:
+            self.assertTrue(dep.startswith("gold_"), f"{dep} deve começar com gold_")
+
+
 if __name__ == "__main__":
     unittest.main()

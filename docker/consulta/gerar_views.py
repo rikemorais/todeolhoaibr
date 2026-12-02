@@ -85,6 +85,41 @@ COLUNAS_LINHAGEM = (
     "_tdoa_origem_ordinal",
 )
 
+VIEWS_COMPUTADAS_DIR = Path(os.environ.get(
+    "TODEOLHO_VIEWS_COMPUTADAS_DIR",
+    str(Path(__file__).resolve().parent.parent.parent / "crates" / "refino" / "sql" / "gold"),
+))
+
+VIEWS_COMPUTADAS: list[dict[str, str]] = [
+    {
+        "nome": "gold_municipio_completo",
+        "camada": "gold",
+        "fonte": "municipio",
+        "arquivo": "municipio_completo.sql",
+        "dependencias": [
+            "gold_dim_municipios",
+            "gold_ibge_por_municipio",
+            "gold_desenvolvimento_por_municipio",
+            "gold_saneamento_por_municipio",
+            "gold_cnpj_por_municipio",
+            "gold_siconfi_por_municipio",
+            "gold_emendas_por_municipio",
+            "gold_seguranca_por_municipio",
+            "gold_tse_votacao_por_municipio",
+            "gold_tse_candidaturas_por_municipio",
+            "gold_tse_financiamento_por_municipio",
+            "gold_comex_balanca_municipio",
+            "gold_agro_por_municipio",
+            "gold_mortalidade_infantil_por_municipio",
+            "gold_salario_formal_por_municipio",
+            "gold_anac_por_municipio",
+            "gold_ips_por_municipio",
+            "gold_ana_estacoes_por_municipio",
+            "gold_fipezap_por_cidade",
+        ],
+    },
+]
+
 
 def sanitizar(nome: str) -> str:
     """Reduz um nome a um identificador SQL seguro (alfanumérico + ``_``)."""
@@ -327,10 +362,33 @@ def main() -> int:
         colunas = inspecionar_colunas(sorted(set(tabelas_silver[nome])))
         if colunas:
             print(sql_qualidade(nome, colunas, chave, agregar_metricas(metricas_silver.get(nome, []))))
+    computadas = 0
+    for spec in VIEWS_COMPUTADAS:
+        faltantes = [dep for dep in spec["dependencias"] if dep not in tabelas]
+        if faltantes:
+            print(
+                f"-- OMITIDA (computada): {spec['nome']} — faltam: {', '.join(faltantes)}",
+                file=sys.stderr,
+            )
+            continue
+        caminho = VIEWS_COMPUTADAS_DIR / spec["arquivo"]
+        try:
+            sql = caminho.read_text(encoding="utf-8").strip()
+        except OSError as e:
+            print(f"-- OMITIDA (computada): {spec['nome']} — {e}", file=sys.stderr)
+            continue
+        print(f"CREATE OR REPLACE VIEW {spec['nome']} AS")
+        print(f"  {sql};")
+        catalogo[spec["nome"]] = {
+            "camada": spec["camada"],
+            "fonte": spec["fonte"],
+        }
+        computadas += 1
+
     for nome, quantidade in omitidas:
         print(f"-- OMITIDA: {nome} ({quantidade} arquivos > {max_arquivos})", file=sys.stderr)
-    geradas = len(tabelas) - len(omitidas)
-    print(f"-- {geradas} view(s) Bronze/Silver geradas", file=sys.stderr)
+    geradas = len(tabelas) - len(omitidas) + computadas
+    print(f"-- {geradas} view(s) Bronze/Silver/Gold geradas", file=sys.stderr)
     return 0
 
 
