@@ -3016,7 +3016,7 @@ async fn passada_seguranca_aviol_silver(
 ) -> Result<bool> {
     let mut tarefas = Vec::new();
     for recurso in recursos_no_raw(raw_s3, item).await? {
-        let Some(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), "seguranca-aviol", &recurso)
+        let Some(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), item.fonte_raw, &recurso)
             .await
             .context("não foi possível ler o snapshot Bronze Segurança AVIOL")?
         else {

@@ -1,6 +1,6 @@
 WITH origens AS (
     SELECT
-        municipio_origem AS municipio,
+        aerodromo_origem AS municipio,
         uf_origem AS uf,
         ano,
         SUM(passageiros_pagos) AS passageiros_pagos,
@@ -9,14 +9,14 @@ WITH origens AS (
         SUM(ask) AS ask,
         SUM(rpk) AS rpk
     FROM anac
-    WHERE natureza = 'Doméstica'
-      AND municipio_origem IS NOT NULL
+    WHERE natureza = 'DOMÉSTICA'
+      AND aerodromo_origem IS NOT NULL
       AND ano IS NOT NULL
-    GROUP BY municipio_origem, uf_origem, ano
+    GROUP BY aerodromo_origem, uf_origem, ano
 ),
 destinos AS (
     SELECT
-        municipio_destino AS municipio,
+        aerodromo_destino AS municipio,
         uf_destino AS uf,
         ano,
         SUM(passageiros_pagos) AS passageiros_pagos,
@@ -25,10 +25,10 @@ destinos AS (
         0.0 AS ask,
         0.0 AS rpk
     FROM anac
-    WHERE natureza = 'Doméstica'
-      AND municipio_destino IS NOT NULL
+    WHERE natureza = 'DOMÉSTICA'
+      AND aerodromo_destino IS NOT NULL
       AND ano IS NOT NULL
-    GROUP BY municipio_destino, uf_destino, ano
+    GROUP BY aerodromo_destino, uf_destino, ano
 ),
 uniao AS (
     SELECT * FROM origens

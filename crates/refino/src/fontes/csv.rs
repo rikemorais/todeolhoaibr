@@ -20,6 +20,7 @@ pub struct DecodificadorCsv {
     separador: u8,
     linhas_a_pular: usize,
     windows1252: bool,
+    versao: Option<&'static str>,
 }
 
 impl DecodificadorCsv {
@@ -30,6 +31,7 @@ impl DecodificadorCsv {
             separador,
             linhas_a_pular,
             windows1252: false,
+            versao: None,
         }
     }
 
@@ -44,11 +46,22 @@ impl DecodificadorCsv {
             separador,
             linhas_a_pular,
             windows1252: true,
+            versao: None,
         }
+    }
+
+    /// Define uma versão da regra que, quando mudada, força reprocessamento do bronze.
+    pub const fn com_versao(mut self, versao: &'static str) -> Self {
+        self.versao = Some(versao);
+        self
     }
 }
 
 impl Decodificador for DecodificadorCsv {
+    fn versao_regra(&self, _fonte: &str, _recurso: &str) -> Option<&'static str> {
+        self.versao
+    }
+
     fn decodificar(
         &self,
         bytes: &[u8],

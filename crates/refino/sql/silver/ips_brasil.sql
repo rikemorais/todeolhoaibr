@@ -19,6 +19,9 @@ SELECT
     TRY_CAST("Acesso à Educação Superior" AS DOUBLE) AS comp_educacao_superior,
     TRY_CAST("ÁREA km²" AS DOUBLE) AS area_km2,
     TRY_CAST("POPULAÇÃO 2025" AS DOUBLE) AS populacao,
-    TRY_CAST("PIB PER CAPITA" AS DOUBLE) AS pib_per_capita
+    TRY_CAST("PIB PER CAPITA" AS DOUBLE) AS pib_per_capita,
+    _tdoa_origem_manifesto,
+    _tdoa_origem_parte,
+    _tdoa_origem_ordinal
 FROM bronze
 WHERE "Município" IS NOT NULL
