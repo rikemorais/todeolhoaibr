@@ -3016,7 +3016,7 @@
 <a href=#3016 id=3016 data-nosnippet>3016</a>) -&gt; <span class="prelude-ty">Result</span>&lt;bool&gt; {
 <a href=#3017 id=3017 data-nosnippet>3017</a>    <span class="kw">let </span><span class="kw-2">mut </span>tarefas = Vec::new();
 <a href=#3018 id=3018 data-nosnippet>3018</a>    <span class="kw">for </span>recurso <span class="kw">in </span>recursos_no_raw(raw_s3, item).<span class="kw">await</span><span class="question-mark">? </span>{
-<a href=#3019 id=3019 data-nosnippet>3019</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), <span class="string">"seguranca-aviol"</span>, <span class="kw-2">&amp;</span>recurso)
+<a href=#3019 id=3019 data-nosnippet>3019</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(snapshot) = SnapshotBronze::vigente(bronze.as_ref(), item.fonte_raw, <span class="kw-2">&amp;</span>recurso)
 <a href=#3020 id=3020 data-nosnippet>3020</a>            .<span class="kw">await
 <a href=#3021 id=3021 data-nosnippet>3021</a>            </span>.context(<span class="string">"não foi possível ler o snapshot Bronze Segurança AVIOL"</span>)<span class="question-mark">?
 <a href=#3022 id=3022 data-nosnippet>3022</a>        </span><span class="kw">else </span>{
