@@ -5,6 +5,12 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.159.2] - 2026-12-05
+
+### Corrigido
+
+- Refino: a chave de procedência que decide se uma tabela Silver está em dia passa a incluir a identidade do motor SQL (`snapshot|motor|regra`), resolvida no build a partir do `Cargo.lock`. Resultados produzidos pelo motor anterior deixam de ser tratados como atuais; a primeira execução após o merge reprocessa Silver e Gold uma vez.
+
 ## [0.159.1] - 2026-12-05
 
 ### Alterado
