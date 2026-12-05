@@ -7,9 +7,11 @@
 //!
 //! A impressão cobre o datafusion e todos os seus crates-irmãos
 //! (`datafusion-common`, `datafusion-functions`, ...): corrigir só um componente
-//! também muda a saída e precisa invalidar o cache.
+//! também muda a saída e precisa invalidar o cache. Se o lockfile trouxer mais de
+//! uma versão do guarda-chuva, todas entram no rótulo — nenhuma é escolhida como
+//! "a primeira".
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
@@ -27,19 +29,28 @@ fn main() {
         panic!("motor SQL indeterminado: não foi possível ler {LOCK} ({erro})")
     });
     let pacotes = versoes_do_motor(&conteudo);
-    let versao = pacotes
-        .get(MOTOR)
-        .unwrap_or_else(|| panic!("motor SQL indeterminado: {LOCK} não tem o pacote `{MOTOR}`"));
+    let versoes: Vec<&str> = pacotes
+        .iter()
+        .filter(|(nome, _)| nome == MOTOR)
+        .map(|(_, versao)| versao.as_str())
+        .collect();
+    if versoes.is_empty() {
+        panic!("motor SQL indeterminado: {LOCK} não tem o pacote `{MOTOR}`");
+    }
 
     println!(
-        "cargo:rustc-env=TODEOLHO_VERSAO_MOTOR_SQL={MOTOR}-{versao}+{}",
+        "cargo:rustc-env=TODEOLHO_VERSAO_MOTOR_SQL={MOTOR}-{}+{}",
+        versoes.join("+"),
         impressao(&pacotes)
     );
 }
 
-/// Versões de todos os pacotes do motor presentes no lockfile.
-fn versoes_do_motor(lock: &str) -> BTreeMap<String, String> {
-    let mut pacotes = BTreeMap::new();
+/// Pares nome/versão de todos os pacotes do motor no lockfile.
+///
+/// O conjunto preserva nomes e versões distintos: duas versões do mesmo crate
+/// não podem colapsar em uma só.
+fn versoes_do_motor(lock: &str) -> BTreeSet<(String, String)> {
+    let mut pacotes = BTreeSet::new();
     let mut nome: Option<String> = None;
     for linha in lock.lines() {
         let linha = linha.trim();
@@ -47,13 +58,9 @@ fn versoes_do_motor(lock: &str) -> BTreeMap<String, String> {
             nome = None;
         } else if let Some(valor) = linha.strip_prefix("name = ") {
             let valor = valor.trim_matches('"');
-            if valor == MOTOR || valor.starts_with("datafusion-") {
-                nome = Some(valor.to_owned());
-            } else {
-                nome = None;
-            }
+            nome = (valor == MOTOR || valor.starts_with("datafusion-")).then(|| valor.to_owned());
         } else if let (Some(nome), Some(valor)) = (&nome, linha.strip_prefix("version = ")) {
-            pacotes.insert(nome.clone(), valor.trim_matches('"').to_owned());
+            pacotes.insert((nome.clone(), valor.trim_matches('"').to_owned()));
         }
     }
     pacotes
@@ -63,7 +70,7 @@ fn versoes_do_motor(lock: &str) -> BTreeMap<String, String> {
 ///
 /// Não usa `DefaultHasher`: ele não tem estabilidade garantida entre versões do
 /// compilador, e a chave do cache não pode mudar só porque o rustup atualizou.
-fn impressao(pacotes: &BTreeMap<String, String>) -> String {
+fn impressao(pacotes: &BTreeSet<(String, String)>) -> String {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     for (nome, versao) in pacotes {
         for byte in format!("{nome}={versao};").bytes() {
