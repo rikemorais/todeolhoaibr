@@ -1,5 +1,9 @@
 # Adoção do Apache DataFusion para a camada Silver
 
+> **Nota histórica:** este documento registra a avaliação da Fase 0, com DataFusion 55.2.0,
+> Arrow/Parquet 59.x e MSRV 1.94. A stack vigente está em `crates/refino/Cargo.toml` e no
+> `README.md`; para versões atuais, consulte esses arquivos, não os números citados aqui.
+
 **Data:** 2026-11-06
 **Pergunta:** como adotar Apache DataFusion para transformar Bronze em Silver neste projeto Rust, com SQL como formato principal de contribuição.
 
