@@ -45,10 +45,9 @@ impl TarefaDeSilverCamaraVotacoes {
 
     /// Indica se a Silver acompanha o snapshot Bronze e a regra atuais.
     pub async fn pendente(&self, silver: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
-        let versao = format!(
-            "{}|regra={}",
-            self.snapshot.manifesto().id_execucao,
-            self.regra()
+        let versao = super::procedencia::versao_de_entrada(
+            &self.snapshot.manifesto().id_execucao,
+            &self.regra(),
         );
         Ok(!matches!(
             estado_na_raw(silver, "camara", &self.recurso).await?,

@@ -79,7 +79,7 @@ impl TarefaDeGoldSql {
     /// Verifica se a view gold precisa ser recalculada.
     pub async fn pendente(&self, gold: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
         let (_, versao_silver) = (self.resolvedor)(self.silver.as_ref()).await?;
-        let versao_gold = format!("{versao_silver}|regra={}", self.regra);
+        let versao_gold = versao_gold(&versao_silver, &self.regra);
         let atualizada = matches!(
             estado_na_raw(gold, &self.fonte_gold, &self.recurso_gold).await?,
             Some(ref estado)
@@ -107,7 +107,7 @@ impl Tarefa for TarefaDeGoldSql {
         contexto: &ContextoDeExecucao,
     ) -> Result<ResumoDaTarefa, ErroDeIngestao> {
         let (tabelas, versao_silver) = (self.resolvedor)(self.silver.as_ref()).await?;
-        let versao_gold = format!("{versao_silver}|regra={}", self.regra);
+        let versao_gold = versao_gold(&versao_silver, &self.regra);
 
         let gold = contexto.armazenamento.as_ref();
         if let Some(estado) = estado_na_raw(gold, &self.fonte_gold, &self.recurso_gold).await?
@@ -256,5 +256,35 @@ impl Tarefa for TarefaDeGoldSql {
             bytes,
             ..ResumoDaTarefa::default()
         })
+    }
+}
+
+/// Chave de procedência de uma view gold: herda a do Silver e acrescenta a regra.
+///
+/// Herdar a chave do Silver é o que faz o gold acompanhar mudanças do motor SQL
+/// sem precisar repetir a lógica aqui.
+fn versao_gold(versao_silver: &str, regra: &str) -> String {
+    format!("{versao_silver}|regra={regra}")
+}
+
+#[cfg(test)]
+mod testes {
+    use super::versao_gold;
+
+    #[test]
+    fn chave_gold_herda_a_do_silver() {
+        let silver = "bronze-2|motor=datafusion-56.0.0+0123456789abcdef|regra=silver-v1";
+        let chave = versao_gold(silver, "gold-v1");
+        assert!(chave.starts_with(silver));
+        assert!(chave.ends_with("|regra=gold-v1"));
+    }
+
+    #[test]
+    fn regra_diferente_muda_a_chave_gold() {
+        let silver = "bronze-2|motor=datafusion-56.0.0+0123456789abcdef|regra=silver-v1";
+        assert_ne!(
+            versao_gold(silver, "gold-v1"),
+            versao_gold(silver, "gold-v2")
+        );
     }
 }

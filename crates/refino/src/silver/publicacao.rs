@@ -234,7 +234,8 @@ async fn publicar_transformacao_sql_interno(
             format!("snapshot não pertence ao recurso {fonte} solicitado"),
         ));
     }
-    let versao_silver = format!("{}|regra={regra}", snapshot.manifesto().id_execucao);
+    let versao_silver =
+        super::procedencia::versao_de_entrada(&snapshot.manifesto().id_execucao, regra);
     if let Some(estado) = estado_na_raw(silver, fonte, recurso_destino).await?
         && estado.completa
         && estado.integra
@@ -489,9 +490,9 @@ async fn publicar_transformacao_sql_interno(
             bytes,
             sha256: hex::encode(hash.finalize()),
             tipo_de_conteudo: TIPO_PARQUET.into(),
-            versao: Some(format!(
-                "{}|regra={regra}",
-                snapshot.manifesto().id_execucao
+            versao: Some(super::procedencia::versao_de_entrada(
+                &snapshot.manifesto().id_execucao,
+                regra,
             )),
         }],
     };

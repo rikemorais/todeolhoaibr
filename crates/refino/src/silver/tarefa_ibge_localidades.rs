@@ -75,10 +75,9 @@ impl TarefaDeSilverIbgeLocalidades {
 
     /// Informa se o snapshot ainda precisa ser publicado na camada Silver.
     pub async fn pendente(&self, silver: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
-        let versao = format!(
-            "{}|regra={}",
-            self.snapshot.manifesto().id_execucao,
-            self.tipo.regra()
+        let versao = super::procedencia::versao_de_entrada(
+            &self.snapshot.manifesto().id_execucao,
+            self.tipo.regra(),
         );
         Ok(!matches!(
             estado_na_raw(silver, "ibge", &self.recurso).await?,
