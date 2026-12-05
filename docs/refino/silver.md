@@ -102,7 +102,7 @@ Cada adaptador declara uma constante `REGRA` com o formato `<fonte>-<descrição
 - `v2`: reprocessamento SQL que substitui a saída Arrow anterior; a reconciliação republica uma vez.
 - `v3+`: correção de contrato (ex.: `senado-despesa-ceaps-v4` corrigiu vírgula brasileira histórica).
 
-A versão Silver publicada é `<id_execução_bronze>|regra=<REGRA>`. O publicador compara essa string antes de executar; se já existe, reaproveia sem reprocessar (idempotência por versão Bronze + regra).
+A versão Silver publicada é `<id_execução_bronze>|motor=<versão do datafusion>+<impressão das dependências>|regra=<REGRA>`. O publicador compara essa string antes de executar; se já existe, reaproveita sem reprocessar (idempotência por versão Bronze + motor + regra).
 
 Incrementar a versão força reprocessamento de todos os recursos da família. Fazer isso somente quando a semântica da saída muda.
 

@@ -21,18 +21,51 @@ mod testes {
     use super::VERSAO_MOTOR_SQL;
     use super::versao_de_entrada;
 
-    #[test]
-    fn chave_carrega_entradas_motor_e_regra() {
-        let chave = versao_de_entrada("bronze-2", "teste-v1");
-        assert!(chave.starts_with("bronze-2|motor=datafusion-"));
-        assert!(chave.ends_with("|regra=teste-v1"));
+    /// Lockfile do workspace, para conferir a versão contra a fonte da verdade.
+    const LOCK: &str = include_str!("../../../../Cargo.lock");
+
+    /// Versão do pacote guarda-chuva `datafusion` no lockfile.
+    fn versao_do_lock() -> String {
+        let mut nome = String::new();
+        for linha in LOCK.lines().map(str::trim) {
+            if let Some(valor) = linha.strip_prefix("name = ") {
+                nome = valor.trim_matches('"').to_owned();
+            } else if nome == "datafusion"
+                && let Some(valor) = linha.strip_prefix("version = ")
+            {
+                return valor.trim_matches('"').to_owned();
+            }
+        }
+        panic!("Cargo.lock sem o pacote datafusion");
     }
 
     #[test]
-    fn motor_tem_nome_e_versao() {
-        let versao = VERSAO_MOTOR_SQL
-            .strip_prefix("datafusion-")
-            .expect("prefixo do motor");
-        assert!(versao.chars().next().is_some_and(|c| c.is_ascii_digit()));
+    fn chave_carrega_entradas_motor_e_regra() {
+        let chave = versao_de_entrada("bronze-2", "teste-v1");
+        assert_eq!(
+            chave,
+            format!("bronze-2|motor={VERSAO_MOTOR_SQL}|regra=teste-v1")
+        );
+    }
+
+    #[test]
+    fn entradas_diferentes_geram_chaves_diferentes() {
+        assert_ne!(
+            versao_de_entrada("bronze-2", "teste-v1"),
+            versao_de_entrada("bronze-3", "teste-v1")
+        );
+        assert_ne!(
+            versao_de_entrada("bronze-2", "teste-v1"),
+            versao_de_entrada("bronze-2", "teste-v2")
+        );
+    }
+
+    #[test]
+    fn motor_bate_com_a_versao_do_lock() {
+        let versao = versao_do_lock();
+        assert!(
+            VERSAO_MOTOR_SQL.starts_with(&format!("datafusion-{versao}+")),
+            "motor resolvido ({VERSAO_MOTOR_SQL}) não bate com o Cargo.lock (datafusion-{versao})"
+        );
     }
 }
