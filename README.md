@@ -429,6 +429,15 @@ cargo llvm-cov --workspace --locked --fail-under-lines 77.9
 O resumo por arquivo é exibido no terminal. O limite inicial é 77,9% de linhas,
 medido em 2 de novembro de 2026; aumente-o quando a cobertura crescer.
 
+### Limpeza do `target/`
+
+O `target/` cresce rápido: incremental, exemplos compilados e a árvore do
+`llvm-cov` somam dezenas de GB. `make limpa` poda só o que é regenerável
+(logs de QA, `llvm-cov-target`, `debug/incremental`, `debug/examples`) e, se
+ainda passar de 30 GB, descarta o perfil debug — o release é preservado. Use
+`make limpa-dry` para ver o que sairia e `LIMITE_GB=50 make limpa` para outro
+teto. `make limpa-tudo` roda `cargo clean` e força rebuild completo.
+
 No CI, mudanças em Rust, Cargo ou configuração de toolchain executam testes,
 cobertura, Clippy e documentação Rust. Mudanças nos workflows executam testes,
 Clippy e documentação, sem recompilar a cobertura instrumentada. Alterações em
