@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>    <span class="doccomment">/// Verifica se a view gold precisa ser recalculada.
 <a href=#80 id=80 data-nosnippet>80</a>    </span><span class="kw">pub async fn </span>pendente(<span class="kw-2">&amp;</span><span class="self">self</span>, gold: <span class="kw-2">&amp;</span><span class="kw">dyn </span>ArmazenamentoRaw) -&gt; <span class="prelude-ty">Result</span>&lt;bool, ErroDeIngestao&gt; {
 <a href=#81 id=81 data-nosnippet>81</a>        <span class="kw">let </span>(<span class="kw">_</span>, versao_silver) = (<span class="self">self</span>.resolvedor)(<span class="self">self</span>.silver.as_ref()).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">let </span>versao_gold = <span class="macro">format!</span>(<span class="string">"{versao_silver}|regra={}"</span>, <span class="self">self</span>.regra);
+<a href=#82 id=82 data-nosnippet>82</a>        <span class="kw">let </span>versao_gold = versao_gold(<span class="kw-2">&amp;</span>versao_silver, <span class="kw-2">&amp;</span><span class="self">self</span>.regra);
 <a href=#83 id=83 data-nosnippet>83</a>        <span class="kw">let </span>atualizada = <span class="macro">matches!</span>(
 <a href=#84 id=84 data-nosnippet>84</a>            estado_na_raw(gold, <span class="kw-2">&amp;</span><span class="self">self</span>.fonte_gold, <span class="kw-2">&amp;</span><span class="self">self</span>.recurso_gold).<span class="kw">await</span><span class="question-mark">?</span>,
 <a href=#85 id=85 data-nosnippet>85</a>            <span class="prelude-val">Some</span>(<span class="kw-2">ref </span>estado)
@@ -107,7 +107,7 @@
 <a href=#107 id=107 data-nosnippet>107</a>        contexto: <span class="kw-2">&amp;</span>ContextoDeExecucao,
 <a href=#108 id=108 data-nosnippet>108</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;ResumoDaTarefa, ErroDeIngestao&gt; {
 <a href=#109 id=109 data-nosnippet>109</a>        <span class="kw">let </span>(tabelas, versao_silver) = (<span class="self">self</span>.resolvedor)(<span class="self">self</span>.silver.as_ref()).<span class="kw">await</span><span class="question-mark">?</span>;
-<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let </span>versao_gold = <span class="macro">format!</span>(<span class="string">"{versao_silver}|regra={}"</span>, <span class="self">self</span>.regra);
+<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let </span>versao_gold = versao_gold(<span class="kw-2">&amp;</span>versao_silver, <span class="kw-2">&amp;</span><span class="self">self</span>.regra);
 <a href=#111 id=111 data-nosnippet>111</a>
 <a href=#112 id=112 data-nosnippet>112</a>        <span class="kw">let </span>gold = contexto.armazenamento.as_ref();
 <a href=#113 id=113 data-nosnippet>113</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(estado) = estado_na_raw(gold, <span class="kw-2">&amp;</span><span class="self">self</span>.fonte_gold, <span class="kw-2">&amp;</span><span class="self">self</span>.recurso_gold).<span class="kw">await</span><span class="question-mark">?
@@ -258,4 +258,34 @@
 <a href=#258 id=258 data-nosnippet>258</a>        })
 <a href=#259 id=259 data-nosnippet>259</a>    }
 <a href=#260 id=260 data-nosnippet>260</a>}
+<a href=#261 id=261 data-nosnippet>261</a>
+<a href=#262 id=262 data-nosnippet>262</a><span class="doccomment">/// Chave de procedência de uma view gold: herda a do Silver e acrescenta a regra.
+<a href=#263 id=263 data-nosnippet>263</a>///
+<a href=#264 id=264 data-nosnippet>264</a>/// Herdar a chave do Silver é o que faz o gold acompanhar mudanças do motor SQL
+<a href=#265 id=265 data-nosnippet>265</a>/// sem precisar repetir a lógica aqui.
+<a href=#266 id=266 data-nosnippet>266</a></span><span class="kw">fn </span>versao_gold(versao_silver: <span class="kw-2">&amp;</span>str, regra: <span class="kw-2">&amp;</span>str) -&gt; String {
+<a href=#267 id=267 data-nosnippet>267</a>    <span class="macro">format!</span>(<span class="string">"{versao_silver}|regra={regra}"</span>)
+<a href=#268 id=268 data-nosnippet>268</a>}
+<a href=#269 id=269 data-nosnippet>269</a>
+<a href=#270 id=270 data-nosnippet>270</a><span class="attr">#[cfg(test)]
+<a href=#271 id=271 data-nosnippet>271</a></span><span class="kw">mod </span>testes {
+<a href=#272 id=272 data-nosnippet>272</a>    <span class="kw">use </span><span class="kw">super</span>::versao_gold;
+<a href=#273 id=273 data-nosnippet>273</a>
+<a href=#274 id=274 data-nosnippet>274</a>    <span class="attr">#[test]
+<a href=#275 id=275 data-nosnippet>275</a>    </span><span class="kw">fn </span>chave_gold_herda_a_do_silver() {
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="kw">let </span>silver = <span class="string">"bronze-2|motor=datafusion-56.0.0+0123456789abcdef|regra=silver-v1"</span>;
+<a href=#277 id=277 data-nosnippet>277</a>        <span class="kw">let </span>chave = versao_gold(silver, <span class="string">"gold-v1"</span>);
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="macro">assert!</span>(chave.starts_with(silver));
+<a href=#279 id=279 data-nosnippet>279</a>        <span class="macro">assert!</span>(chave.ends_with(<span class="string">"|regra=gold-v1"</span>));
+<a href=#280 id=280 data-nosnippet>280</a>    }
+<a href=#281 id=281 data-nosnippet>281</a>
+<a href=#282 id=282 data-nosnippet>282</a>    <span class="attr">#[test]
+<a href=#283 id=283 data-nosnippet>283</a>    </span><span class="kw">fn </span>regra_diferente_muda_a_chave_gold() {
+<a href=#284 id=284 data-nosnippet>284</a>        <span class="kw">let </span>silver = <span class="string">"bronze-2|motor=datafusion-56.0.0+0123456789abcdef|regra=silver-v1"</span>;
+<a href=#285 id=285 data-nosnippet>285</a>        <span class="macro">assert_ne!</span>(
+<a href=#286 id=286 data-nosnippet>286</a>            versao_gold(silver, <span class="string">"gold-v1"</span>),
+<a href=#287 id=287 data-nosnippet>287</a>            versao_gold(silver, <span class="string">"gold-v2"</span>)
+<a href=#288 id=288 data-nosnippet>288</a>        );
+<a href=#289 id=289 data-nosnippet>289</a>    }
+<a href=#290 id=290 data-nosnippet>290</a>}
 </code></pre></div></section></main></body></html>
