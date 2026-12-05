@@ -49,7 +49,8 @@ impl TarefaDeSilverTseVotacaoSecao {
 
     /// Indica se a Silver ainda precisa acompanhar o snapshot Bronze e a regra atuais.
     pub async fn pendente(&self, silver: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
-        let versao = format!("{}|regra={REGRA}", self.snapshot.manifesto().id_execucao);
+        let versao =
+            super::procedencia::versao_de_entrada(&self.snapshot.manifesto().id_execucao, REGRA);
         Ok(!matches!(
             estado_na_raw(silver, "tse", &self.recurso).await?,
             Some(ref estado)

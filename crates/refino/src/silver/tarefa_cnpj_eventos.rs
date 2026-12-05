@@ -64,12 +64,12 @@ impl TarefaDeSilverCnpjEventos {
     }
 
     fn versao_silver(&self) -> String {
-        format!(
-            "{}+{}|regra={}",
+        let entradas = format!(
+            "{}+{}",
             self.snapshot_vigente.manifesto().id_execucao,
-            self.snapshot_anterior.manifesto().id_execucao,
-            self.regra
-        )
+            self.snapshot_anterior.manifesto().id_execucao
+        );
+        super::procedencia::versao_de_entrada(&entradas, &self.regra)
     }
 
     /// Retorna `true` se a versão Silver ainda não corresponde ao par de manifestos.

@@ -1,5 +1,8 @@
 //! Transformadores Silver por contrato de tabela.
 
+/// Chave de procedência compartilhada pelos contratos: snapshot, motor e regra.
+pub(crate) mod procedencia;
+
 pub mod ana;
 pub mod anac;
 pub mod b3;

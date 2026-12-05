@@ -86,7 +86,7 @@ impl TarefaDeSilverSenadoVotacoes {
     pub async fn pendente(&self, silver: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
         let execucao = &self.snapshot.manifesto().id_execucao;
         let regra = if self.votos { REGRA_VOTOS } else { REGRA };
-        let versao = format!("{execucao}|regra={regra}");
+        let versao = super::procedencia::versao_de_entrada(execucao, regra);
         let atual = matches!(
             estado_na_raw(silver, "senado", &self.destino).await?,
             Some(ref estado) if estado.completa && estado.integra && estado.versao.as_deref() == Some(versao.as_str())
@@ -97,7 +97,7 @@ impl TarefaDeSilverSenadoVotacoes {
                     recurso: self.recurso.clone(),
                     detalhe: "recurso de votações sem ano no caminho".into(),
                 })?;
-            let versao_votos = format!("{execucao}|regra={REGRA_VOTOS}");
+            let versao_votos = super::procedencia::versao_de_entrada(execucao, REGRA_VOTOS);
             let votos_atuais = matches!(
                 estado_na_raw(silver, "senado", &destino_votos).await?,
                 Some(ref estado) if estado.completa && estado.integra && estado.versao.as_deref() == Some(versao_votos.as_str())

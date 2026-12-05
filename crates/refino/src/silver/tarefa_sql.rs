@@ -131,10 +131,9 @@ impl TarefaDeSilverSql {
     /// Indica se a tabela publicada ainda precisa acompanhar o snapshot e a regra.
     pub async fn pendente(&self, silver: &dyn ArmazenamentoRaw) -> Result<bool, ErroDeIngestao> {
         let destino = self.recurso_destino.as_deref().unwrap_or(&self.recurso);
-        let versao = format!(
-            "{}|regra={}",
-            self.snapshot.manifesto().id_execucao,
-            self.regra
+        let versao = super::procedencia::versao_de_entrada(
+            &self.snapshot.manifesto().id_execucao,
+            &self.regra,
         );
         let atualizada = matches!(
             estado_na_raw(silver, &self.fonte, destino).await?,
@@ -1902,10 +1901,8 @@ mod testes {
             .unwrap()
             .unwrap();
         let ponteiro_silver: UltimaVersao = serde_json::from_slice(&ponteiro_silver).unwrap();
-        assert_eq!(
-            ponteiro_silver.versao.as_deref(),
-            Some("bronze-2|regra=teste-v1")
-        );
+        let esperada = crate::silver::procedencia::versao_de_entrada("bronze-2", "teste-v1");
+        assert_eq!(ponteiro_silver.versao.as_deref(), Some(esperada.as_str()));
         let manifesto_silver = silver
             .ler(&ponteiro_silver.manifesto)
             .await
