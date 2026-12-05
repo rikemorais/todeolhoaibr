@@ -86,7 +86,7 @@
 <a href=#86 id=86 data-nosnippet>86</a>    </span><span class="kw">pub async fn </span>pendente(<span class="kw-2">&amp;</span><span class="self">self</span>, silver: <span class="kw-2">&amp;</span><span class="kw">dyn </span>ArmazenamentoRaw) -&gt; <span class="prelude-ty">Result</span>&lt;bool, ErroDeIngestao&gt; {
 <a href=#87 id=87 data-nosnippet>87</a>        <span class="kw">let </span>execucao = <span class="kw-2">&amp;</span><span class="self">self</span>.snapshot.manifesto().id_execucao;
 <a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">let </span>regra = <span class="kw">if </span><span class="self">self</span>.votos { REGRA_VOTOS } <span class="kw">else </span>{ REGRA };
-<a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">let </span>versao = <span class="macro">format!</span>(<span class="string">"{execucao}|regra={regra}"</span>);
+<a href=#89 id=89 data-nosnippet>89</a>        <span class="kw">let </span>versao = <span class="kw">super</span>::procedencia::versao_de_entrada(execucao, regra);
 <a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">let </span>atual = <span class="macro">matches!</span>(
 <a href=#91 id=91 data-nosnippet>91</a>            estado_na_raw(silver, <span class="string">"senado"</span>, <span class="kw-2">&amp;</span><span class="self">self</span>.destino).<span class="kw">await</span><span class="question-mark">?</span>,
 <a href=#92 id=92 data-nosnippet>92</a>            <span class="prelude-val">Some</span>(<span class="kw-2">ref </span>estado) <span class="kw">if </span>estado.completa &amp;&amp; estado.integra &amp;&amp; estado.versao.as_deref() == <span class="prelude-val">Some</span>(versao.as_str())
@@ -97,7 +97,7 @@
 <a href=#97 id=97 data-nosnippet>97</a>                    recurso: <span class="self">self</span>.recurso.clone(),
 <a href=#98 id=98 data-nosnippet>98</a>                    detalhe: <span class="string">"recurso de votações sem ano no caminho"</span>.into(),
 <a href=#99 id=99 data-nosnippet>99</a>                })<span class="question-mark">?</span>;
-<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw">let </span>versao_votos = <span class="macro">format!</span>(<span class="string">"{execucao}|regra={REGRA_VOTOS}"</span>);
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="kw">let </span>versao_votos = <span class="kw">super</span>::procedencia::versao_de_entrada(execucao, REGRA_VOTOS);
 <a href=#101 id=101 data-nosnippet>101</a>            <span class="kw">let </span>votos_atuais = <span class="macro">matches!</span>(
 <a href=#102 id=102 data-nosnippet>102</a>                estado_na_raw(silver, <span class="string">"senado"</span>, <span class="kw-2">&amp;</span>destino_votos).<span class="kw">await</span><span class="question-mark">?</span>,
 <a href=#103 id=103 data-nosnippet>103</a>                <span class="prelude-val">Some</span>(<span class="kw-2">ref </span>estado) <span class="kw">if </span>estado.completa &amp;&amp; estado.integra &amp;&amp; estado.versao.as_deref() == <span class="prelude-val">Some</span>(versao_votos.as_str())
