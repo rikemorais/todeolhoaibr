@@ -5,6 +5,16 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.159.1] - 2026-12-05
+
+### Alterado
+
+- Dependências: DataFusion 56.0.0 com Arrow e Parquet 60.2.0, alinhados em versão única no lockfile (ADR 0020), eliminando o conflito de tipos que impedia o bump isolado. MSRV do workspace em Rust 1.95.
+
+### Corrigido
+
+- Documentação: a nota de pesquisa da Fase 0 passa a se declarar histórica e a página de Silver deixou de fixar a versão do motor, apontando para o manifesto como fonte da verdade.
+
 ## [0.134.0] - 2026-11-27
 
 ### Adicionado
