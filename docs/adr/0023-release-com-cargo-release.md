@@ -28,11 +28,17 @@ lançar versão, configurado em `[workspace.metadata.release]` no `Cargo.toml`:
 O fluxo passa a ser:
 
 ```bash
-# 1. escreva a seção da versão no CHANGELOG.md
-# 2. veja o que vai acontecer (dry-run é o padrão)
-cargo release patch
+# 1. escreva a seção da versão no CHANGELOG.md e COMMITE:
+#    cargo-release recusa árvore suja antes de qualquer passo.
+git add CHANGELOG.md
+git commit -m "docs(changelog): 0.160.0"
+
+# 2. veja o que vai acontecer (dry-run é o padrão).
+#    Funcionalidade nova sobe y (minor); correção sobe z (patch), como no ADR 0011.
+cargo release minor
+
 # 3. execute: bump, hook, commit, tag e push
-cargo release patch --execute
+cargo release minor --execute
 ```
 
 O hook roda com o diretório de trabalho de cada crate, por isso o caminho é resolvido com
@@ -41,8 +47,8 @@ O hook roda com o diretório de trabalho de cada crate, por isso o caminho é re
 ## Consequências
 
 - Tag, `Cargo.toml` e `Cargo.lock` deixam de divergir; a versão da tag é a versão compilada.
-- O `CHANGELOG.md` deixa de ser opcional na prática: sem a seção, o release aborta antes do
-  commit.
+- O `CHANGELOG.md` deixa de ser opcional na prática: a seção da versão precisa estar
+  commitada antes do release, senão a árvore suja ou o hook abortam a operação.
 - A versão do workspace foi alinhada uma única vez com a última tag existente (0.159.0).
   As tags antigas permanecem como estão; a próxima versão lançada será 0.160.0.
 - Release continua local (não há `release.yml`); publicar binários/artefatos é decisão

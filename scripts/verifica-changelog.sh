@@ -6,7 +6,7 @@ set -euo pipefail
 versao="${1:?uso: verifica-changelog.sh <versao>}"
 cd "$(git rev-parse --show-toplevel)"
 
-if ! grep -qE "^## \[${versao//./\\.}\]" CHANGELOG.md; then
+if ! grep -qE "^## \[${versao//./\\.}\]([[:space:]]|$)" CHANGELOG.md; then
   echo "erro: CHANGELOG.md não tem a seção '## [${versao}]'." >&2
   echo "Adicione a entrada da versão antes de rodar 'cargo release --execute'." >&2
   exit 1
