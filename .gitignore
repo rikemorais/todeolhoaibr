@@ -1,6 +1,10 @@
 # Compilação
 /target
 
+# Python (container de consulta)
+__pycache__/
+*.py[cod]
+
 # Configuração local e segredos: só o .env.example vai para o repositório
 .env
 .env.*

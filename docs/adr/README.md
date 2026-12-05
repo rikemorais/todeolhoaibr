@@ -28,3 +28,6 @@ Para registrar uma decisão, copie [`modelo.md`](modelo.md) com o próximo núme
 | [0018](0018-motor-de-consulta-duckdb.md) | DuckDB para consultar Parquet no armazenamento | Aceito |
 | [0019](0019-disparo-do-bronze-por-reconciliacao.md) | Disparo do bronze por reconciliação agendada | Aceito |
 | [0020](0020-contrato-da-camada-silver.md) | Contratos, publicação e execução SQL da camada silver | Aceito |
+| [0021](0021-bronze-nao-publica-manifesto-vazio.md) | Bronze não publica manifesto vazio | Aceito |
+| [0022](0022-contrato-da-camada-gold.md) | Contrato da camada Gold | Aceito |
+| [0023](0023-release-com-cargo-release.md) | Release automatizado com cargo-release | Aceito |
