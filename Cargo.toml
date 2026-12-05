@@ -6,7 +6,7 @@ members = ["crates/*"]
 version = "0.159.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-rust-version = "1.94"
+rust-version = "1.95"
 
 # Release com cargo-release (ADR 0023). A versão acima é a fonte da verdade:
 # `cargo release <level> --execute` sobe todos os crates juntos, commita
