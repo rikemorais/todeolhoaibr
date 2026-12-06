@@ -5,6 +5,16 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.160.2] - 2026-12-06
+
+### Adicionado
+
+- Ingestão diária: cada passo tem nova tentativa antes de derrubar o dia — `TODEOLHO_TENTATIVAS` (padrão 2) e `TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG` (padrão 1200 s). A ordem é preservada: a camada seguinte só começa quando a anterior passar, e o `passos.tsv` segue com uma linha por camada.
+
+### Corrigido
+
+- Ingestão diária: o laço de nova tentativa usava variáveis inexistentes (`tentativas`) e abortava a cadeia no primeiro erro com `set -u`; a comparação numérica passou a usar base decimal, o passo em curso é atualizado antes da espera e a verificação não aponta mais a execução que falhou antes de a camada passar na repetição.
+
 ## [0.160.1] - 2026-12-05
 
 ### Corrigido
