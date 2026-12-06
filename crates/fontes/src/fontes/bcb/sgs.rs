@@ -4,6 +4,11 @@
 //! Cada série é um recurso da fonte `bcb` que baixa a **série completa** (todos os
 //! períodos) de um código do SGS, em JSON, gravada opaca na Raw. A interpretação do
 //! JSON fica no refino.
+//!
+//! A exceção é a `ipca-12-meses` (código 13522): ela pede
+//! `https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados?formato=json&dataInicial=01/01/1980`
+//! porque a URL sem `dataInicial` ficou presa em cache de borda do BCB devolvendo
+//! `304` sem corpo, mesmo em GET incondicional. O conteúdo continua o JSON completo.
 
 use todeolho_nucleo::{FonteDeDados, TarefaPlanejada};
 
@@ -90,8 +95,21 @@ const SERIES: &[Serie] = &[
     },
 ];
 
+/// Consulta (query string) de cada série no SGS.
+///
+/// O padrão é a série completa em JSON. A `ipca-12-meses` sai com janela de datas
+/// explícita porque a URL limpa (`?formato=json`) ficou presa em cache de borda do
+/// BCB devolvendo `304` sem corpo — mesmo em GET incondicional, por horas. A mesma
+/// série responde `200` com a janela explícita, e o conteúdo continua JSON completo.
+fn consulta(serie: &Serie) -> &'static str {
+    match serie.slug {
+        "ipca-12-meses" => "formato=json&dataInicial=01/01/1980",
+        _ => "formato=json",
+    }
+}
+
 fn url(serie: &Serie) -> String {
-    format!("{BASE}.{}/dados?formato=json", serie.codigo)
+    format!("{BASE}.{}/dados?{}", serie.codigo, consulta(serie))
 }
 
 /// Séries macroeconômicas do Banco Central (SGS).
@@ -172,6 +190,17 @@ mod testes {
         assert_eq!(
             url(selic),
             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4390/dados?formato=json"
+        );
+    }
+
+    #[test]
+    fn a_serie_com_cache_de_borda_travado_pede_janela_explicita() {
+        // O BCB devolve 304 sem corpo na URL limpa desta série; a janela de datas
+        // sai do cache preso e entrega a série completa em JSON.
+        let ipca_12 = SERIES.iter().find(|s| s.slug == "ipca-12-meses").unwrap();
+        assert_eq!(
+            url(ipca_12),
+            "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados?formato=json&dataInicial=01/01/1980"
         );
     }
 
