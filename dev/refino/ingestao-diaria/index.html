@@ -1134,6 +1134,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Agendamento diário">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pausa-do-agendador-do-bronze" class="md-nav__link">
+    <span class="md-ellipsis">
+      Pausa do agendador do Bronze
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1938,6 +1953,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Agendamento diário">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pausa-do-agendador-do-bronze" class="md-nav__link">
+    <span class="md-ellipsis">
+      Pausa do agendador do Bronze
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2108,6 +2138,14 @@ distroless e o laço diário encadeia quatro processos distintos (<a href="../..
 </code></pre></div>
 <p><code>Persistent=true</code> recupera a rodada perdida quando a máquina estava desligada no horário. O serviço
 não alerta por si só: a verificação abaixo lê o resultado.</p>
+<h3 id="pausa-do-agendador-do-bronze">Pausa do agendador do Bronze<a class="headerlink" href="#pausa-do-agendador-do-bronze" title="Permanent link">&para;</a></h3>
+<p>O serviço <code>agendador</code> do compose reconcilia o Bronze de hora em hora. Enquanto a cadeia roda, essa
+reconciliação concorreria com o passo de Bronze (e com o de Silver, que lê o Bronze), então o script
+<strong>para o agendador no começo</strong> e o reinicia no fim, inclusive quando a cadeia falha.</p>
+<p>Parar o agendador pode pegá-lo no meio da publicação de um recurso, e a trava distribuída daquele
+recurso só vence em 5 minutos. Por isso o script espera <code>TODEOLHO_PAUSA_AGENDADOR_SEG</code> (padrão 300 s)
+antes do primeiro refino — sem essa espera o passo de Bronze falharia com "prazo excedido aguardando
+publicação concorrente".</p>
 <h2 id="verificacao-periodica">Verificação periódica<a class="headerlink" href="#verificacao-periodica" title="Permanent link">&para;</a></h2>
 <p>A verificação cruza três evidências e alerta no Telegram <strong>apenas quando há problema</strong>:</p>
 <ol>
