@@ -1906,6 +1906,18 @@ lançar versão, configurado em <code>[workspace.metadata.release]</code> no <co
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 3. execute: bump, hook, commit, tag e push</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>cargo<span class="w"> </span>release<span class="w"> </span>minor<span class="w"> </span>--execute
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 4. publique a GitHub Release: título = tag e corpo = a seção '## [X.Y.Z]' do</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1">#    CHANGELOG (a tag sozinha não aparece em /releases). A versão vem da própria</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1">#    tag, e o arquivo de notas é gerado na hora a partir do CHANGELOG.</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nv">versao</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>describe<span class="w"> </span>--tags<span class="w"> </span>--abbrev<span class="o">=</span><span class="m">0</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nv">notas</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>mktemp<span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>awk<span class="w"> </span>-v<span class="w"> </span><span class="nv">v</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">versao</span><span class="p">#v</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="s1">  $0 ~ "^## \\[" v "\\]" { dentro = 1; next }</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="s1">  dentro &amp;&amp; /^## \[/ { exit }</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="s1">  dentro</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="s1">'</span><span class="w"> </span>CHANGELOG.md<span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$notas</span><span class="s2">"</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>gh<span class="w"> </span>release<span class="w"> </span>create<span class="w"> </span><span class="s2">"</span><span class="nv">$versao</span><span class="s2">"</span><span class="w"> </span>--title<span class="w"> </span><span class="s2">"</span><span class="nv">$versao</span><span class="s2">"</span><span class="w"> </span>--notes-file<span class="w"> </span><span class="s2">"</span><span class="nv">$notas</span><span class="s2">"</span>
 </code></pre></div>
 <p>O hook roda com o diretório de trabalho de cada crate, por isso o caminho é resolvido com
 <code>git rev-parse --show-toplevel</code>.</p>
@@ -1918,6 +1930,9 @@ lançar versão, configurado em <code>[workspace.metadata.release]</code> no <co
   As tags antigas permanecem como estão; a próxima versão lançada será 0.160.0.</li>
 <li>Release continua local (não há <code>release.yml</code>); publicar binários/artefatos é decisão
   separada.</li>
+<li>Cada versão tem uma <strong>GitHub Release</strong> criada depois do push da tag, com título igual à tag e corpo
+  igual à seção do <code>CHANGELOG.md</code>. Sem ela a versão aparece só como tag e não entra na página de
+  releases nem no "Latest".</li>
 <li>O ADR 0011 continua válido; este ADR apenas troca a execução manual pela ferramenta.</li>
 </ul>
 <h2 id="alternativas-consideradas">Alternativas consideradas<a class="headerlink" href="#alternativas-consideradas" title="Permanent link">&para;</a></h2>
