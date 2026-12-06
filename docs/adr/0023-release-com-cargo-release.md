@@ -40,9 +40,17 @@ cargo release minor
 # 3. execute: bump, hook, commit, tag e push
 cargo release minor --execute
 
-# 4. publique a GitHub Release, no padrão das já lançadas: título = tag e corpo =
-#    a seção '## [X.Y.Z]' do CHANGELOG (a tag sozinha não aparece em /releases).
-gh release create v0.160.0 --title v0.160.0 --notes-file /tmp/notas-0.160.0.md
+# 4. publique a GitHub Release: título = tag e corpo = a seção '## [X.Y.Z]' do
+#    CHANGELOG (a tag sozinha não aparece em /releases). A versão vem da própria
+#    tag, e o arquivo de notas é gerado na hora a partir do CHANGELOG.
+versao="$(git describe --tags --abbrev=0)"
+notas="$(mktemp)"
+awk -v v="${versao#v}" '
+  $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+  dentro && /^## \[/ { exit }
+  dentro
+' CHANGELOG.md >"$notas"
+gh release create "$versao" --title "$versao" --notes-file "$notas"
 ```
 
 O hook roda com o diretório de trabalho de cada crate, por isso o caminho é resolvido com
