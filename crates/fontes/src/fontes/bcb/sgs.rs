@@ -4,6 +4,11 @@
 //! Cada série é um recurso da fonte `bcb` que baixa a **série completa** (todos os
 //! períodos) de um código do SGS, em JSON, gravada opaca na Raw. A interpretação do
 //! JSON fica no refino.
+//!
+//! A exceção é a `ipca-12-meses` (código 13522): ela pede
+//! `https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados?formato=json&dataInicial=01/01/1980`
+//! porque a URL sem `dataInicial` ficou presa em cache de borda do BCB devolvendo
+//! `304` sem corpo, mesmo em GET incondicional. O conteúdo continua o JSON completo.
 
 use todeolho_nucleo::{FonteDeDados, TarefaPlanejada};
 
