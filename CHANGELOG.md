@@ -5,6 +5,13 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.160.1] - 2026-12-05
+
+### Corrigido
+
+- Ingestão diária: a pausa do `agendador` passa para o início da cadeia, com espera de `TODEOLHO_PAUSA_AGENDADOR_SEG` (piso de 300 s) antes do primeiro refino — parar o agendador no meio de uma publicação deixava a trava distribuída válida por 5 min e o passo de Bronze falhava por prazo. Se a pausa não surtir efeito, a cadeia para (código 70) em vez de refinar em concorrência.
+- Verificação: passa a publicar o passo em curso antes da espera (para não ler a cadeia nova como "camada não rodou") e a alertar quando o `agendador` está parado sem cadeia em andamento.
+
 ## [0.160.0] - 2026-12-05
 
 ### Adicionado
