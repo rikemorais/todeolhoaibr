@@ -90,8 +90,21 @@ finalizar() {
 trap finalizar EXIT
 
 "${COMPOSE[@]}" stop agendador >>"$log" 2>&1 || true
+if [[ -n "$("${COMPOSE[@]}" ps --status running --services agendador 2>/dev/null)" ]]; then
+    echo "não foi possível pausar o agendador; parando para não refinar em concorrência" >&2
+    exit 70
+fi
 AGENDADOR_PAUSADO=true
+
 espera_trava="${TODEOLHO_PAUSA_AGENDADOR_SEG:-300}"
+# A trava de publicação vence em 5 minutos: esperar menos deixa o Bronze parando
+# no "prazo excedido aguardando publicação concorrente".
+if ((espera_trava < 300)); then
+    espera_trava=300
+fi
+# O passo em curso aparece já na pausa: a verificação não pode ler a cadeia nova
+# como "nenhuma camada rodou" enquanto ela só espera a trava vencer.
+printf '%s\t%s\t%s\n' "$id_execucao" "${CAMADAS[0]}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$andamento"
 printf '\nagendador pausado; esperando %s s pela trava de publicação\n' "$espera_trava" >>"$log"
 sleep "$espera_trava"
 

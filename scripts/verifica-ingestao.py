@@ -28,6 +28,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -158,6 +159,39 @@ def fora_do_ar() -> list[tuple[str, str]]:
     return problemas
 
 
+def agendador_parado() -> bool | None:
+    """Diz se o `agendador` do compose está fora do ar; None quando não dá para saber.
+
+    Um host que caiu no meio da cadeia deixa o agendador parado, porque o `trap`
+    que o reinicia não chega a rodar. Sem esta checagem o Bronze ficaria sem
+    reconciliação horária até alguém notar.
+    """
+    try:
+        saida = subprocess.run(
+            [
+                "docker",
+                "compose",
+                "--project-directory",
+                str(RAIZ),
+                "-f",
+                str(RAIZ / "docker-compose.yml"),
+                "ps",
+                "--status",
+                "running",
+                "--services",
+                "agendador",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if saida.returncode != 0:
+        return None
+    return "agendador" not in saida.stdout.split()
+
+
 def falhas_no_painel(execucoes: list[dict], desde: datetime) -> list[tuple[str, str]]:
     problemas = []
     for execucao in execucoes:
@@ -276,6 +310,14 @@ def verificar() -> tuple[bool, str, list[str]]:
     mensagem = "ingestão diária ok (raw → bronze → silver → gold, sem falhas)"
     if detalhes:
         mensagem += " — " + "; ".join(detalhes)
+
+    # Cadeia parada é o único momento em que o agendador precisa estar de pé: com
+    # a cadeia em andamento ele é pausado de propósito.
+    if agendador_parado():
+        problemas.append(
+            ("agendador:parado", "agendador do Bronze parado sem cadeia em andamento (cadeia interrompida?)")
+        )
+
     return not problemas, _texto(mensagem, problemas), [c for c, _ in problemas]
 
 
