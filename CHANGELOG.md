@@ -5,6 +5,12 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.160.3] - 2026-12-06
+
+### Corrigido
+
+- Fontes: a série `ipca-12-meses` (13522) do BCB passa a ser pedida com `dataInicial` explícito, porque a URL limpa ficou presa em cache de borda devolvendo `304` sem corpo — mesmo em GET incondicional — e derrubava a etapa Raw da ingestão diária. O conteúdo continua o JSON completo da série; formato, manifesto e contrato da Silver não mudam.
+
 ## [0.160.2] - 2026-12-06
 
 ### Adicionado
