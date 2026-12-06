@@ -5,6 +5,10 @@
 # fora de ordem, publica um retrato incoerente do dia. Por isso o script roda os
 # quatro passos em sequência e **para no primeiro passo que falhar** — a Silver
 # não roda sobre uma Bronze quebrada, nem a Gold sobre uma Silver incompleta.
+# Cada passo tem uma nova tentativa antes de derrubar o dia
+# (TODEOLHO_TENTATIVAS, padrão 2; TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG, padrão
+# 1200): as APIs públicas alternam entre 200 e respostas anômalas por dezenas de
+# minutos, e todas as camadas são idempotentes.
 #
 # Uso:
 #   scripts/ingestao-diaria.sh            # a cadeia inteira
@@ -28,6 +32,17 @@ COMPOSE=(docker compose --project-directory "$RAIZ" -f "$RAIZ/docker-compose.yml
 CAMADAS=(raw bronze silver gold)
 # Quanto esperar pela trava antes de desistir (padrão: 6 h).
 ESPERA_PELA_TRAVA="${TODEOLHO_PIPELINE_ESPERA:-21600}"
+# Tentativas por camada e espera entre elas (padrão: 2 tentativas, 20 min).
+TENTATIVAS="${TODEOLHO_TENTATIVAS:-2}"
+ESPERA_ENTRE_TENTATIVAS="${TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG:-1200}"
+if ! [[ "$TENTATIVAS" =~ ^[0-9]+$ ]] || ((TENTATIVAS < 1)); then
+    echo "TODEOLHO_TENTATIVAS inválido: $TENTATIVAS" >&2
+    exit 64
+fi
+if ! [[ "$ESPERA_ENTRE_TENTATIVAS" =~ ^[0-9]+$ ]]; then
+    echo "TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG inválido: $ESPERA_ENTRE_TENTATIVAS" >&2
+    exit 64
+fi
 
 mkdir -p "$ESTADO"
 
@@ -119,15 +134,32 @@ for camada in "${CAMADAS[@]}"; do
     printf '%s\t%s\t%s\n' "$id_execucao" "$camada" "$inicio" >"$andamento"
     printf '\n=== %s: docker compose %s (%s) ===\n' "$camada" "${argumentos[*]}" "$inicio" >>"$log"
 
-    codigo=0
-    "${COMPOSE[@]}" "${argumentos[@]}" >>"$log" 2>&1 || codigo=$?
+    # Uma nova tentativa da mesma camada antes de derrubar o dia: APIs públicas
+    # alternam entre 200 e respostas anômalas (a BCB devolve 304 sem corpo em
+    # algumas séries por dezenas de minutos), e todas as camadas são idempotentes.
+    # A ordem não muda — a camada seguinte só começa quando esta passar.
+    tentativa=1
+    while :; do
+        codigo=0
+        "${COMPOSE[@]}" "${argumentos[@]}" >>"$log" 2>&1 || codigo=$?
+        [[ "$codigo" -eq 0 ]] && break
+        if ((tentativa >= tentativas)); then
+            break
+        fi
+        tentativa=$((tentativa + 1))
+        printf '\n=== %s: falhou (código %s); tentativa %s/%s em %s s ===\n' \
+            "$camada" "$codigo" "$tentativa" "$tentativas" "$espera_entre_tentativas" >>"$log"
+        echo "$camada: falhou (código $codigo); nova tentativa em ${espera_entre_tentativas}s" >&2
+        sleep "$espera_entre_tentativas"
+        printf '%s\t%s\t%s\n' "$id_execucao" "$camada" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$andamento"
+    done
 
     fim="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     registrar "$camada" "$inicio" "$fim" "$codigo"
     rm -f "$andamento"
 
     if [[ "$codigo" -ne 0 ]]; then
-        echo "falha em $camada (código $codigo); parando a cadeia. Log: $log" >&2
+        echo "falha em $camada (código $codigo) após $tentativa tentativa(s); parando a cadeia. Log: $log" >&2
         tail -n 20 "$log" >&2
         exit "$codigo"
     fi
