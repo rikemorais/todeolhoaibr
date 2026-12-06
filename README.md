@@ -234,6 +234,17 @@ O selo da camada identifica o estágio da execução: **Raw** aparece em cinza, 
 O painel é somente leitura e fica acessível apenas a partir da própria máquina. Ele não tem autenticação, então não o
 exponha na internet.
 
+### Ingestão diária
+
+A cadeia completa — Raw, Bronze, Silver e Gold, nessa ordem — roda com um comando, e para no primeiro passo que falhar:
+
+```bash
+scripts/ingestao-diaria.sh
+```
+
+O agendamento diário (timer do `systemd --user`), o estado de cada passo e a verificação periódica que alerta no
+Telegram quando alguma camada falha ou fica sem rodar estão em [Ingestão diária em cadeia](docs/refino/ingestao-diaria.md).
+
 ### Acessando os dados
 
 O armazenamento é o **[versitygw](https://github.com/versity/versitygw)**, um gateway S3 que roda localmente no Docker ([ADR 0005](docs/adr/0005-armazenamento-s3-com-versitygw.md)). É nele que os dados vivem, nos buckets `raw`, `bronze`, `silver` e `gold` (ver [Camadas de dados](#camadas-de-dados)).
