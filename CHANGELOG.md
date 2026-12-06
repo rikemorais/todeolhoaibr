@@ -5,6 +5,17 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.160.0] - 2026-12-05
+
+### Adicionado
+
+- Ingestão diária em cadeia: `scripts/ingestao-diaria.sh` roda Raw, Bronze, Silver e Gold na ordem do medalhão e para no primeiro passo que falhar, com `flock` contra cadeias concorrentes, pausa do `agendador` enquanto refina e registro de cada passo em `passos.tsv` (`docs/refino/ingestao-diaria.md`).
+- Verificação periódica da cadeia: `scripts/verifica-ingestao.py` confere ordem, códigos de saída, falhas no painel e os três serviços, alertando no Telegram só quando há problema, com deduplicação por categoria e aviso de normalização.
+
+### Corrigido
+
+- Fontes: uma resposta `304` sem ter havido requisição condicional (CDN, proxy ou API que ignora a condição, e parte anterior sem versão) não derruba mais a execução com panic nem publica o corpo antigo como se estivesse em dia; a página é rebaixada com um GET incondicional e o caso fica registrado em log.
+
 ## [0.159.2] - 2026-12-05
 
 ### Corrigido
