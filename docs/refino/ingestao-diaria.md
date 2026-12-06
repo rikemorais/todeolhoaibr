@@ -95,6 +95,17 @@ systemctl --user list-timers todeolho-ingestao.timer
 `Persistent=true` recupera a rodada perdida quando a máquina estava desligada no horário. O serviço
 não alerta por si só: a verificação abaixo lê o resultado.
 
+### Pausa do agendador do Bronze
+
+O serviço `agendador` do compose reconcilia o Bronze de hora em hora. Enquanto a cadeia roda, essa
+reconciliação concorreria com o passo de Bronze (e com o de Silver, que lê o Bronze), então o script
+**para o agendador no começo** e o reinicia no fim, inclusive quando a cadeia falha.
+
+Parar o agendador pode pegá-lo no meio da publicação de um recurso, e a trava distribuída daquele
+recurso só vence em 5 minutos. Por isso o script espera `TODEOLHO_PAUSA_AGENDADOR_SEG` (padrão 300 s)
+antes do primeiro refino — sem essa espera o passo de Bronze falharia com "prazo excedido aguardando
+publicação concorrente".
+
 ## Verificação periódica
 
 A verificação cruza três evidências e alerta no Telegram **apenas quando há problema**:

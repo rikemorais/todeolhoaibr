@@ -73,6 +73,11 @@ argumentos_da_camada() {
 # roda, essa reconciliação concorreria com o passo de Bronze (e com o de Silver,
 # que lê o Bronze) — dois processos de refino disputando memória. A cadeia cuida
 # do Bronze; o agendador volta ao fim, inclusive quando a cadeia falha.
+#
+# Pausar pode pegar uma passada no meio de uma publicação: a trava distribuída
+# daquele recurso só vence em 5 minutos, e o passo de Bronze falharia esperando
+# por ela. Por isso a pausa acontece no começo da cadeia e a espera cobre o
+# vencimento da trava antes do primeiro refino.
 AGENDADOR_PAUSADO=false
 finalizar() {
     local codigo=$?
@@ -84,15 +89,16 @@ finalizar() {
 }
 trap finalizar EXIT
 
+"${COMPOSE[@]}" stop agendador >>"$log" 2>&1 || true
+AGENDADOR_PAUSADO=true
+espera_trava="${TODEOLHO_PAUSA_AGENDADOR_SEG:-300}"
+printf '\nagendador pausado; esperando %s s pela trava de publicação\n' "$espera_trava" >>"$log"
+sleep "$espera_trava"
+
 iniciado=false
 for camada in "${CAMADAS[@]}"; do
     [[ "$camada" == "$comecar_em" ]] && iniciado=true
     [[ "$iniciado" == true ]] || continue
-
-    if [[ "$camada" == "bronze" && "$AGENDADOR_PAUSADO" == false ]]; then
-        "${COMPOSE[@]}" stop agendador >>"$log" 2>&1 || true
-        AGENDADOR_PAUSADO=true
-    fi
 
     # shellcheck disable=SC2206 # argumentos fixos, sem espaços nos identificadores
     argumentos=($(argumentos_da_camada "$camada"))
