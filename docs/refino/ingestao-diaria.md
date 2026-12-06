@@ -42,9 +42,13 @@ O script grava o resultado de cada passo em `~/.local/state/todeolho/pipeline/` 
 
 - `passos.tsv` — uma linha por camada executada: identificador da execução, camada, início, fim e
   código de saída. É a evidência de ordem e de sucesso usada pela verificação.
+- `em-andamento.tsv` — o passo em curso, apagado quando ele termina. Permite à verificação
+  distinguir "cadeia viva" de "camada que não rodou" (passo parado há mais de 8 h é cadeia travada).
+- `ignoradas.tsv` — rodadas que não chegaram a começar porque outra cadeia segurava a trava.
 - `ingestao-<carimbo>.log` — saída completa daquela cadeia.
 - `trava.lock` — `flock` que impede duas cadeias concorrentes (duas rodadas simultâneas disputariam
-  memória e a segunda sobrescreveria o resultado da primeira).
+  memória e a segunda sobrescreveria o resultado da primeira). A rodada agendada **espera** até 6 h
+  pela trava (`TODEOLHO_PIPELINE_ESPERA`) em vez de ser descartada na hora.
 
 ## Agendamento diário
 
@@ -106,9 +110,64 @@ A verificação cruza três evidências e alerta no Telegram **apenas quando há
 scripts/verifica-ingestao.py --texto
 ```
 
-O alerta é deduplicado (a mesma falha não se repete a cada rodada) e uma mensagem de normalização é
-enviada quando tudo volta ao lugar. O timer correspondente roda às 08:15 e às 20:15, fora da janela
-de silêncio (22 h – 8 h).
+O alerta é deduplicado por categoria (a mesma falha não se repete a cada rodada) e uma mensagem de
+normalização é enviada quando tudo volta ao lugar. O timer correspondente roda às 08:15 e às 20:15,
+fora da janela de silêncio (22 h – 8 h).
+
+```ini
+# ~/.config/systemd/user/todeolho-ingestao-verifica.service
+[Unit]
+Description=Verifica a ingestão diária do Tô De Olho Aí e alerta no Telegram
+Documentation=file:///home/rikemorais/dev/todeolhoaibr/docs/refino/ingestao-diaria.md
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/dev/todeolhoaibr/scripts/verifica-ingestao.py
+Nice=10
+```
+
+```ini
+# ~/.config/systemd/user/todeolho-ingestao-verifica.timer
+[Unit]
+Description=Verificação da ingestão diária do Tô De Olho Aí (manhã e fim de tarde)
+
+[Timer]
+# Duas janelas, ambas fora do silêncio de 22 h às 8 h: de manhã o resultado da
+# madrugada já está fechado; no fim da tarde pega uma cadeia que travou de dia.
+OnCalendar=*-*-* 08:15:00
+OnCalendar=*-*-* 20:15:00
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now todeolho-ingestao-verifica.timer
+systemctl --user list-timers 'todeolho-*'
+```
+
+O token e o destino do Telegram vêm de `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` ou, na ausência
+deles, de `~/.hermes/.env` e do `chat_id` do `hostwatch`.
+
+### Limite do painel
+
+O painel devolve no máximo 200 execuções. Em um dia com mais execuções que isso, a lista consultada
+fica incompleta — mas o **código de saída de cada passo já é a evidência autoritativa**: a CLI sai
+com falha quando qualquer tarefa não é concluída, e o script para a cadeia nesse ponto. O painel
+acrescenta o detalhe por fonte.
+
+## Fontes sob demanda e a Gold
+
+A cadeia diária cobre só as fontes que entram em `--todas`. Os contratos Gold que dependem de uma
+fonte carregada sob demanda (o caso das dimensões de CNPJ) exigem o ponteiro Silver dessa fonte já
+publicado: a primeira carga dessas fontes é um passo de instalação, feito uma vez pelo nome
+(`docker compose run --rm ingestao executar cnpj --sim`). Depois disso a cadeia diária roda inteira.
+Numa instância sem essas cargas, a Gold falha e a verificação aponta o contrato — o que é o
+comportamento desejado: melhor falhar alto do que publicar Gold agregando Silver ausente.
 
 ## Conferindo à mão
 
