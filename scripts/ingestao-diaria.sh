@@ -35,7 +35,8 @@ ESPERA_PELA_TRAVA="${TODEOLHO_PIPELINE_ESPERA:-21600}"
 # Tentativas por camada e espera entre elas (padrão: 2 tentativas, 20 min).
 TENTATIVAS="${TODEOLHO_TENTATIVAS:-2}"
 ESPERA_ENTRE_TENTATIVAS="${TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG:-1200}"
-if ! [[ "$TENTATIVAS" =~ ^[0-9]+$ ]] || ((TENTATIVAS < 1)); then
+# `10#` força base decimal: sem isso um valor como 08 seria lido como octal.
+if ! [[ "$TENTATIVAS" =~ ^[0-9]+$ ]] || ((10#$TENTATIVAS < 1)); then
     echo "TODEOLHO_TENTATIVAS inválido: $TENTATIVAS" >&2
     exit 64
 fi
@@ -143,15 +144,17 @@ for camada in "${CAMADAS[@]}"; do
         codigo=0
         "${COMPOSE[@]}" "${argumentos[@]}" >>"$log" 2>&1 || codigo=$?
         [[ "$codigo" -eq 0 ]] && break
-        if ((tentativa >= tentativas)); then
+        if ((tentativa >= 10#$TENTATIVAS)); then
             break
         fi
         tentativa=$((tentativa + 1))
         printf '\n=== %s: falhou (código %s); tentativa %s/%s em %s s ===\n' \
-            "$camada" "$codigo" "$tentativa" "$tentativas" "$espera_entre_tentativas" >>"$log"
-        echo "$camada: falhou (código $codigo); nova tentativa em ${espera_entre_tentativas}s" >&2
-        sleep "$espera_entre_tentativas"
+            "$camada" "$codigo" "$tentativa" "$TENTATIVAS" "$ESPERA_ENTRE_TENTATIVAS" >>"$log"
+        echo "$camada: falhou (código $codigo); nova tentativa em ${ESPERA_ENTRE_TENTATIVAS}s" >&2
+        # A nova tentativa recomeça agora: sem isso a verificação poderia ler um
+        # passo parado há mais de 8 h durante uma espera longa.
         printf '%s\t%s\t%s\n' "$id_execucao" "$camada" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$andamento"
+        sleep "$ESPERA_ENTRE_TENTATIVAS"
     done
 
     fim="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
