@@ -35,6 +35,15 @@ Como a Raw faz pré-checagem idempotente ([ADR 0012](../adr/0012-pre-checagem-id
 Bronze reconcilia por versão ([ADR 0019](../adr/0019-disparo-do-bronze-por-reconciliacao.md)),
 as passadas sem novidade são baratas: o custo diário é proporcional ao que mudou na origem.
 
+### Nova tentativa antes de derrubar o dia
+
+APIs públicas alternam entre `200` e respostas anômalas por dezenas de minutos — a BCB, por
+exemplo, devolve `304` sem corpo em algumas séries. Como todas as camadas são idempotentes, cada
+passo que falha é repetido **antes** de a cadeia parar: `TODEOLHO_TENTATIVAS` (padrão 2) e
+`TODEOLHO_ESPERA_ENTRE_TENTATIVAS_SEG` (padrão 1200 s, 20 min). A ordem não muda — a camada
+seguinte só começa quando a anterior passar; esgotadas as tentativas, a cadeia para e a verificação
+alerta.
+
 ## Estado e log
 
 O script grava o resultado de cada passo em `~/.local/state/todeolho/pipeline/` (o caminho muda com

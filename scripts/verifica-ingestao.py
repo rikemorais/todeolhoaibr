@@ -192,10 +192,21 @@ def agendador_parado() -> bool | None:
     return "agendador" not in saida.stdout.split()
 
 
-def falhas_no_painel(execucoes: list[dict], desde: datetime) -> list[tuple[str, str]]:
+def falhas_no_painel(
+    execucoes: list[dict], desde: datetime, camadas_ok: set[str] | None = None
+) -> list[tuple[str, str]]:
+    """Falhas registradas no painel desde o início da cadeia.
+
+    Uma camada que terminou com código 0 no `passos.tsv` já foi repetida com
+    sucesso (a nova tentativa do script); a execução que falhou antes da
+    repetição não é problema pendente.
+    """
+    camadas_ok = camadas_ok or set()
     problemas = []
     for execucao in execucoes:
         if execucao.get("situacao") not in {"com_falhas", "interrompida", "cancelada"}:
+            continue
+        if execucao.get("camada") in camadas_ok:
             continue
         iniciada = instante(execucao.get("iniciada_em", "")[:19] + "Z")
         if iniciada is None or iniciada < desde:
@@ -251,6 +262,7 @@ def verificar() -> tuple[bool, str, list[str]]:
     completas.sort(key=lambda item: item[0])
 
     inicio_cadeia = None
+    passos: list[dict] = []
     if not completas:
         if cadeias:
             ultima = sorted(cadeias)[-1]
@@ -300,7 +312,8 @@ def verificar() -> tuple[bool, str, list[str]]:
     if erro_painel:
         problemas.append(("painel:inacessivel", erro_painel))
     elif inicio_cadeia is not None:
-        problemas.extend(falhas_no_painel(execucoes, inicio_cadeia))
+        camadas_ok = {passo["camada"] for passo in passos if passo["codigo"] == 0}
+        problemas.extend(falhas_no_painel(execucoes, inicio_cadeia, camadas_ok))
         detalhes.append(f"{len(execucoes)} execuções lidas no painel")
         # O código de saída de cada passo é a evidência autoritativa; a lista do
         # painel só acrescenta o detalhe por fonte e pode ficar incompleta.
