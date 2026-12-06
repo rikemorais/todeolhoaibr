@@ -224,7 +224,13 @@ impl TarefaDeIngestaoHttp {
             .await?
         {
             (RespostaCondicional::NaoModificado, _) => {
-                let anterior = anterior.expect("304 só ocorre quando havia validador anterior");
+                // A origem pode responder 304 mesmo sem validador nosso (CDN, proxy ou
+                // API que ignora a condição). Sem parte anterior não há o que
+                // reaproveitar: rebaixa com um GET incondicional em vez de derrubar a
+                // execução inteira com panic.
+                let Some(anterior) = anterior else {
+                    return self.rebaixar(contexto, url).await;
+                };
                 match contexto.armazenamento.ler(&anterior.chave).await? {
                     Some(corpo)
                         if corpo.len() as u64 == anterior.bytes
@@ -1354,6 +1360,77 @@ mod testes {
                 })
             }
         }
+    }
+
+    /// Responde 304 à primeira chamada mesmo sem validador (o que uma CDN ou uma
+    /// API que ignora a condição faz) e entrega o corpo na chamada seguinte.
+    #[derive(Default)]
+    struct Http304SemValidador {
+        chamadas: Mutex<u32>,
+        validadores: Mutex<Vec<Option<String>>>,
+    }
+
+    #[async_trait]
+    impl ClienteHttp for Http304SemValidador {
+        async fn obter(&self, _: &str, _: &str) -> Result<RespostaHttp, ErroDeIngestao> {
+            unreachable!("usa obter_condicional")
+        }
+
+        async fn informacoes(&self, _: &str) -> Result<InformacoesDoArquivo, ErroDeIngestao> {
+            unreachable!("a ingestão paginada não consulta arquivos")
+        }
+
+        async fn baixar(&self, _: &str) -> Result<DownloadHttp, ErroDeIngestao> {
+            unreachable!("a ingestão paginada não baixa arquivos")
+        }
+
+        async fn obter_condicional(
+            &self,
+            _: &str,
+            _: &str,
+            validador: Option<&str>,
+        ) -> Result<RespostaCondicional, ErroDeIngestao> {
+            let mut chamadas = self.chamadas.lock().unwrap();
+            *chamadas += 1;
+            self.validadores
+                .lock()
+                .unwrap()
+                .push(validador.map(str::to_owned));
+            if *chamadas == 1 {
+                return Ok(RespostaCondicional::NaoModificado);
+            }
+            Ok(RespostaCondicional::Modificado {
+                status: 200,
+                tipo_de_conteudo: "application/json".to_owned(),
+                versao: Some("v1".to_owned()),
+                corpo: UNICA.as_bytes().to_vec(),
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn rebaixa_quando_a_origem_responde_304_sem_validador() {
+        let armazenamento = Arc::new(ArmazenamentoMapa::default());
+        let http = Arc::new(Http304SemValidador::default());
+        let contexto = ContextoDeExecucao {
+            id_execucao: "e1".into(),
+            iniciada_em: Utc::now(),
+            armazenamento: armazenamento.clone(),
+            http: http.clone(),
+            progresso: None,
+        };
+        let tarefa =
+            TarefaDeIngestaoHttp::sem_paginacao("ibge", "estados", "https://api/estados".into());
+
+        // 304 sem parte anterior não pode virar panic: rebaixa e segue.
+        let resolvida = tarefa
+            .resolver_pagina(&contexto, "https://api/estados", None)
+            .await
+            .unwrap();
+
+        assert_eq!(resolvida.corpo, UNICA.as_bytes());
+        assert_eq!(*http.chamadas.lock().unwrap(), 2);
+        assert_eq!(*http.validadores.lock().unwrap(), vec![None, None]);
     }
 
     #[tokio::test]
