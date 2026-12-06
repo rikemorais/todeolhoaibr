@@ -39,6 +39,18 @@ cargo release minor
 
 # 3. execute: bump, hook, commit, tag e push
 cargo release minor --execute
+
+# 4. publique a GitHub Release: título = tag e corpo = a seção '## [X.Y.Z]' do
+#    CHANGELOG (a tag sozinha não aparece em /releases). A versão vem da própria
+#    tag, e o arquivo de notas é gerado na hora a partir do CHANGELOG.
+versao="$(git describe --tags --abbrev=0)"
+notas="$(mktemp)"
+awk -v v="${versao#v}" '
+  $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+  dentro && /^## \[/ { exit }
+  dentro
+' CHANGELOG.md >"$notas"
+gh release create "$versao" --title "$versao" --notes-file "$notas"
 ```
 
 O hook roda com o diretório de trabalho de cada crate, por isso o caminho é resolvido com
@@ -53,6 +65,9 @@ O hook roda com o diretório de trabalho de cada crate, por isso o caminho é re
   As tags antigas permanecem como estão; a próxima versão lançada será 0.160.0.
 - Release continua local (não há `release.yml`); publicar binários/artefatos é decisão
   separada.
+- Cada versão tem uma **GitHub Release** criada depois do push da tag, com título igual à tag e corpo
+  igual à seção do `CHANGELOG.md`. Sem ela a versão aparece só como tag e não entra na página de
+  releases nem no "Latest".
 - O ADR 0011 continua válido; este ADR apenas troca a execução manual pela ferramenta.
 
 ## Alternativas consideradas
