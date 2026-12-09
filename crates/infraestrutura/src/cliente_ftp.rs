@@ -100,7 +100,7 @@ impl ClienteHttp for ClienteFtp {
                 Err(e) => return Err(e),
             }
         }
-        Err(ultima_falha.unwrap())
+        Err(esgotada_a_politica(url, ultima_falha))
     }
 
     async fn baixar(&self, url: &str) -> Result<DownloadHttp, ErroDeIngestao> {
@@ -130,7 +130,7 @@ impl ClienteHttp for ClienteFtp {
                 Err(e) => return Err(e),
             }
         }
-        Err(ultima_falha.unwrap())
+        Err(esgotada_a_politica(url, ultima_falha))
     }
 }
 
@@ -250,6 +250,18 @@ fn decodificar_porcento(texto: &str) -> String {
     String::from_utf8(resultado).unwrap_or_else(|_| texto.to_owned())
 }
 
+/// Devolve o erro do laço de retentativas já esgotado. Uma política sem
+/// tentativa alguma nunca preenche a última falha, e o antigo `unwrap()` ali
+/// entrava em pânico em vez de reportar o problema.
+fn esgotada_a_politica(url: &str, ultima_falha: Option<ErroDeIngestao>) -> ErroDeIngestao {
+    ultima_falha.unwrap_or_else(|| {
+        erro_ftp(
+            url,
+            "a política de retentativas não permite nenhuma tentativa",
+        )
+    })
+}
+
 fn erro_ftp(url: &str, detalhe: &str) -> ErroDeIngestao {
     ErroDeIngestao::Http {
         url: url.to_owned(),
@@ -278,6 +290,27 @@ fn e_transitorio(erro: &ErroDeIngestao) -> bool {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    /// Com `tentativas = 0` o laço não roda e nenhuma falha é guardada: o
+    /// cliente precisa devolver erro, não entrar em pânico.
+    #[tokio::test]
+    async fn politica_sem_tentativas_devolve_erro_em_vez_de_panico() {
+        let cliente = ClienteFtp::novo(PoliticaDeRetentativas {
+            tentativas: 0,
+            espera_inicial: Duration::from_millis(1),
+        });
+
+        let erro = cliente
+            .informacoes("ftp://ftp.example.org/dados/arquivo.7z")
+            .await
+            .expect_err("sem tentativas deveria falhar com erro");
+
+        let detalhe = erro.to_string();
+        assert!(
+            detalhe.contains("FTP") && detalhe.contains("nenhuma tentativa"),
+            "erro inesperado: {detalhe}"
+        );
+    }
 
     #[test]
     fn analisa_url_simples() {

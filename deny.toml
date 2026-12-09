@@ -1,0 +1,64 @@
+# Política de dependências verificada no CI pelo job `seguranca`.
+# Ver ADR 0024 (auditoria de dependências no CI).
+
+[graph]
+# Auditar também as dependências de desenvolvimento e de build: um advisory em
+# crate de teste também é risco de supply chain.
+all-features = true
+
+[advisories]
+# Advisory conhecido em dependência quebra o build: é exatamente o buraco que
+# este job existe para fechar. Um advisory sem correção disponível entra em
+# `ignore` com justificativa datada, nunca com o check desligado.
+# `yanked = "deny"`: versão retirada pelo publicador não é aceita no lockfile.
+# Antes da adoção havia crates yanked nele; o cargo update do mesmo PR limpou.
+yanked = "deny"
+ignore = [
+    # 2026-12-09: chrono está sem manutenção e a advisory diz que não existe
+    # upgrade seguro. Ele é dependência direta do workspace e chega também por
+    # arrow/datafusion, que usam a API dele. A saída é migrar para `jiff` ou
+    # `time`, trabalho maior e separado deste gate; até lá, esta é a exceção
+    # registrada, não o check desligado.
+    "RUSTSEC-2026-0543",
+]
+
+[licenses]
+# Lista derivada das licenças realmente presentes no Cargo.lock. Só entram
+# licenças permissivas, mais MPL-2.0: ela é copyleft fraco por arquivo e chega
+# apenas transitivamente por `rust-s3 -> aws-creds -> attohttpc`, usado na
+# cadeia de credenciais, não no caminho de dados. Nenhum arquivo do attohttpc
+# é modificado aqui, então a obrigação de publicar alterações não é acionada.
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unlicense",
+    "CC0-1.0",
+    "MIT-0",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+
+[bans]
+# O projeto prioriza leveza (ADR 0007): duplicar versão de crate significa
+# compilar e carregar duas cópias. Ainda não é bloqueante porque há árvores
+# transitivas que ninguém controla; `warn` mantém a dívida visível no log.
+multiple-versions = "warn"
+# Dependência interna de workspace (`todeolho-nucleo = { path = ... }`) não
+# declara versão por construção: o workspace nunca é publicado.
+allow-wildcard-paths = true
+wildcards = "deny"
+deny = []
+
+[sources]
+# Só crates.io e o próprio workspace: nada de git solto ou registry privado.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
