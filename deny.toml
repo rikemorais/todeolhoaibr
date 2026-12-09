@@ -10,7 +10,9 @@ all-features = true
 # Advisory conhecido em dependência quebra o build: é exatamente o buraco que
 # este job existe para fechar. Um advisory sem correção disponível entra em
 # `ignore` com justificativa datada, nunca com o check desligado.
-yanked = "warn"
+# `yanked = "deny"`: versão retirada pelo publicador não é aceita no lockfile.
+# Antes da adoção havia crates yanked nele; o cargo update do mesmo PR limpou.
+yanked = "deny"
 ignore = [
     # 2026-12-09: chrono está sem manutenção e a advisory diz que não existe
     # upgrade seguro. Ele é dependência direta do workspace e chega também por

@@ -40,8 +40,10 @@ e com a política versionada em `deny.toml` na raiz:
   em que ninguém commita.
 - **Action fixada por SHA** (`EmbarkStudios/cargo-deny-action@bb119f7…`,
   v2.1.5), como as demais ações do repositório.
-- **`advisories = deny`**: advisory conhecido quebra o build. Exceção só entra
-  em `ignore`, sempre com justificativa datada no próprio `deny.toml`.
+- **`advisories = deny`**: advisory conhecido **e versão `yanked`** quebram o
+  build — aceitar do lockfile uma versão que o publicador retirou é a mesma
+  classe de risco. Exceção só entra em `ignore`, sempre com justificativa
+  datada no próprio `deny.toml`.
 - **`licenses`**: lista derivada das licenças realmente presentes no
   `Cargo.lock`. Só permissivas, mais `MPL-2.0`, que chega apenas
   transitivamente em `rust-s3 -> aws-creds -> attohttpc` (cadeia de
@@ -63,7 +65,8 @@ por ferramenta.
 - Advisory novo em qualquer dependência reprova a PR e avisa mesmo em semana
   sem commit.
 - As 4 vulnerabilidades foram corrigidas na adoção: `serde_json` 1.0.154 →
-  1.0.157, `calamine` 0.38.0 → 0.40.0 e atualização dos crates `yanked`.
+  1.0.157, `calamine` 0.38.0 → 0.40.0 e os crates `yanked` atualizados
+  (`pin-project-lite`, `serde`, `serde_core` e `sha2` 0.11.2 → 0.11.3).
 - `chrono` fica em `ignore`, com a migração para `jiff` ou `time` como
   trabalho separado — desligar o check inteiro por uma advisory informativa
   seria trocar um problema por um pior.
