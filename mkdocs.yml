@@ -126,6 +126,10 @@ nav:
       - adr/0018-motor-de-consulta-duckdb.md
       - adr/0019-disparo-do-bronze-por-reconciliacao.md
       - adr/0020-contrato-da-camada-silver.md
+      - adr/0021-bronze-nao-publica-manifesto-vazio.md
+      - adr/0022-contrato-da-camada-gold.md
+      - adr/0023-release-com-cargo-release.md
+      - adr/0024-auditoria-de-dependencias-no-ci.md
       - Modelo de ADR: adr/modelo.md
   - Refino:
       - refino/bronze.md

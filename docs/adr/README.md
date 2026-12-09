@@ -31,3 +31,4 @@ Para registrar uma decisão, copie [`modelo.md`](modelo.md) com o próximo núme
 | [0021](0021-bronze-nao-publica-manifesto-vazio.md) | Bronze não publica manifesto vazio | Aceito |
 | [0022](0022-contrato-da-camada-gold.md) | Contrato da camada Gold | Aceito |
 | [0023](0023-release-com-cargo-release.md) | Release automatizado com cargo-release | Aceito |
+| [0024](0024-auditoria-de-dependencias-no-ci.md) | Auditoria de dependências no CI com cargo-deny | Aceito |
