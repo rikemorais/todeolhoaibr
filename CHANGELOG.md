@@ -5,6 +5,12 @@ Todas as mudanças relevantes do projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto segue o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). Veja o [ADR 0011](docs/adr/0011-versionamento-e-commits.md).
 
+## [0.160.4] - 2026-12-09
+
+### Corrigido
+
+- Ingestão diária: cadeia interrompida não passa mais por "em andamento". A verificação confere o PID e o comando do estado em curso, distingue execução órfã (container ainda rodando sem o script), e a cadeia limpa o `em-andamento.tsv` de cadeia morta ao começar. O aviso de religar o `agendador` passa a dizer em qual diretório rodar.
+
 ## [0.160.3] - 2026-12-06
 
 ### Corrigido
