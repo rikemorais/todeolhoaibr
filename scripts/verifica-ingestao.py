@@ -122,8 +122,18 @@ def processo_vivo(execucao: str) -> bool | None:
     sufixo = execucao.rsplit("-", 1)[-1]
     if not sufixo.isdigit():
         return None
+    pid = int(sufixo)
+    # O PID pode ter sido reaproveitado por outro processo; o marcador só vale se o
+    # dono do PID ainda for a cadeia. Ler `/proc` antes do `kill` também cobre o PID
+    # de outro usuário, onde o `kill` responderia EPERM e pareceria vivo.
     try:
-        os.kill(int(sufixo), 0)
+        comando = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ")
+    except OSError:
+        comando = None
+    if comando is not None:
+        return b"ingestao-diaria.sh" in comando
+    try:
+        os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
@@ -179,13 +189,8 @@ def fora_do_ar() -> list[tuple[str, str]]:
     return problemas
 
 
-def agendador_parado() -> bool | None:
-    """Diz se o `agendador` do compose está fora do ar; None quando não dá para saber.
-
-    Um host que caiu no meio da cadeia deixa o agendador parado, porque o `trap`
-    que o reinicia não chega a rodar. Sem esta checagem o Bronze ficaria sem
-    reconciliação horária até alguém notar.
-    """
+def servicos_rodando(*nomes: str) -> set[str] | None:
+    """Serviços do compose em execução dentre `nomes`; None quando não dá para saber."""
     try:
         saida = subprocess.run(
             [
@@ -199,7 +204,7 @@ def agendador_parado() -> bool | None:
                 "--status",
                 "running",
                 "--services",
-                "agendador",
+                *nomes,
             ],
             capture_output=True,
             text=True,
@@ -209,7 +214,18 @@ def agendador_parado() -> bool | None:
         return None
     if saida.returncode != 0:
         return None
-    return "agendador" not in saida.stdout.split()
+    return set(saida.stdout.split())
+
+
+def agendador_parado() -> bool | None:
+    """Diz se o `agendador` do compose está fora do ar; None quando não dá para saber.
+
+    Um host que caiu no meio da cadeia deixa o agendador parado, porque o `trap`
+    que o reinicia não chega a rodar. Sem esta checagem o Bronze ficaria sem
+    reconciliação horária até alguém notar.
+    """
+    rodando = servicos_rodando("agendador")
+    return None if rodando is None else "agendador" not in rodando
 
 
 def falhas_no_painel(
@@ -260,14 +276,25 @@ def verificar() -> tuple[bool, str, list[str]]:
     andamento = ler_em_andamento()
     if andamento and andamento["vivo"] is False:
         # A cadeia morreu sem passar pelo trap: o processo não existe mais, então
-        # isso não é "em andamento" nem "travada" — é cadeia interrompida.
-        problemas.append(
-            (
-                "cadeia:interrompida",
-                f"a cadeia {andamento['execucao']} morreu durante a {andamento['camada']} "
-                f"(iniciada em {andamento['inicio'].strftime('%d/%m %H:%M UTC')}) e deixou o estado em andamento",
+        # isso não é "em andamento" nem "travada" — é cadeia interrompida. Se um
+        # container de ingestão/refino continuou rodando, a execução ficou órfã.
+        containers = servicos_rodando("ingestao", "refino") or set()
+        if containers:
+            problemas.append(
+                (
+                    "cadeia:orfa",
+                    f"a cadeia {andamento['execucao']} perdeu o processo mas o container "
+                    f"{', '.join(sorted(containers))} segue rodando (órfão)",
+                )
             )
-        )
+        else:
+            problemas.append(
+                (
+                    "cadeia:interrompida",
+                    f"a cadeia {andamento['execucao']} morreu durante a {andamento['camada']} "
+                    f"(iniciada em {andamento['inicio'].strftime('%d/%m %H:%M UTC')}) e deixou o estado em andamento",
+                )
+            )
         andamento = None
     if andamento and andamento["horas"] <= IDADE_TRAVADA_H:
         # Cadeia viva: as camadas seguintes não terem registro ainda é o esperado.

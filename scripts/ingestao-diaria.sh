@@ -87,6 +87,11 @@ if [[ -f "$andamento" ]]; then
     fi
 fi
 
+# Marcador desde o começo: entre limpar o estado órfão e o primeiro passo há a
+# pausa do agendador, e nessa janela a verificação veria cadeia ausente — com o
+# marcador, ela sempre sabe que há cadeia viva.
+printf '%s\t%s\t%s\n' "$id_execucao" "$comecar_em" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$andamento"
+
 argumentos_da_camada() {
     case "$1" in
     raw) echo "run --rm ingestao executar --todas --sim" ;;
@@ -113,7 +118,7 @@ finalizar() {
         # Sem `|| true` mudo: deixar o agendador parado em silêncio interrompe a
         # reconciliação do Bronze sem ninguém saber.
         if ! "${COMPOSE[@]}" start agendador >>"$log" 2>&1; then
-            echo "aviso: não consegui religar o agendador; rode 'docker compose start agendador'" >&2
+            echo "aviso: não consegui religar o agendador; rode 'docker compose start agendador' em $RAIZ" >&2
         fi
     fi
     exit "$codigo"
