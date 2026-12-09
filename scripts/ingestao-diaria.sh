@@ -76,6 +76,17 @@ registrar() {
     printf '%s\t%s\t%s\t%s\t%s\n' "$id_execucao" "$1" "$2" "$3" "$4" >>"$passos"
 }
 
+# Um `em-andamento.tsv` deixado por cadeia morta (SIGKILL, sessão encerrada) faria
+# a verificação dizer "em andamento" por horas. O id guarda o PID: se ele não
+# existe, o estado é lixo.
+if [[ -f "$andamento" ]]; then
+    pid_anterior="$(cut -f1 "$andamento" | sed 's/.*-//')"
+    if [[ "$pid_anterior" =~ ^[0-9]+$ ]] && ! kill -0 "$pid_anterior" 2>/dev/null; then
+        rm -f "$andamento"
+        echo "estado em andamento de cadeia morta (pid $pid_anterior) removido" >&2
+    fi
+fi
+
 argumentos_da_camada() {
     case "$1" in
     raw) echo "run --rm ingestao executar --todas --sim" ;;
@@ -99,7 +110,11 @@ finalizar() {
     local codigo=$?
     rm -f "$andamento"
     if [[ "$AGENDADOR_PAUSADO" == true ]]; then
-        "${COMPOSE[@]}" start agendador >/dev/null 2>&1 || true
+        # Sem `|| true` mudo: deixar o agendador parado em silêncio interrompe a
+        # reconciliação do Bronze sem ninguém saber.
+        if ! "${COMPOSE[@]}" start agendador >>"$log" 2>&1; then
+            echo "aviso: não consegui religar o agendador; rode 'docker compose start agendador'" >&2
+        fi
     fi
     exit "$codigo"
 }

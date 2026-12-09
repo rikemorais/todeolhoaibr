@@ -112,6 +112,25 @@ def ler_cadeias() -> dict[str, list[dict]]:
     return cadeias
 
 
+def processo_vivo(execucao: str) -> bool | None:
+    """O id da cadeia termina com o PID do script; ele ainda existe?
+
+    Sem isso, uma cadeia que morre sem passar pelo `trap` (SIGKILL, sessão
+    encerrada) deixa o `em-andamento.tsv` para trás e a verificação passa a
+    dizer "em andamento" por horas a fio.
+    """
+    sufixo = execucao.rsplit("-", 1)[-1]
+    if not sufixo.isdigit():
+        return None
+    try:
+        os.kill(int(sufixo), 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def ler_em_andamento() -> dict | None:
     """Passo iniciado e ainda não registrado como concluído em passos.tsv."""
     try:
@@ -126,6 +145,7 @@ def ler_em_andamento() -> dict | None:
         "camada": camada,
         "inicio": instante_inicio,
         "horas": (AGORA - instante_inicio).total_seconds() / 3600,
+        "vivo": processo_vivo(execucao),
     }
 
 
@@ -238,6 +258,17 @@ def verificar() -> tuple[bool, str, list[str]]:
     problemas.extend(fora_do_ar())
 
     andamento = ler_em_andamento()
+    if andamento and andamento["vivo"] is False:
+        # A cadeia morreu sem passar pelo trap: o processo não existe mais, então
+        # isso não é "em andamento" nem "travada" — é cadeia interrompida.
+        problemas.append(
+            (
+                "cadeia:interrompida",
+                f"a cadeia {andamento['execucao']} morreu durante a {andamento['camada']} "
+                f"(iniciada em {andamento['inicio'].strftime('%d/%m %H:%M UTC')}) e deixou o estado em andamento",
+            )
+        )
+        andamento = None
     if andamento and andamento["horas"] <= IDADE_TRAVADA_H:
         # Cadeia viva: as camadas seguintes não terem registro ainda é o esperado.
         mensagem = (
